@@ -29,4 +29,12 @@ describe('TicketService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
   });
+
+  it('schickt q mit, wenn gesetzt', () => {
+    service.list({ q: 'drucker' }).subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/tickets'));
+    expect(req.request.params.get('q')).toBe('drucker');
+    req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
+  });
 });
