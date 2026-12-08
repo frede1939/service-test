@@ -50,27 +50,19 @@ h2 {
 
 .kpi {
   display: flex;
+  color: inherit;
   flex-direction: column;
   gap: 0.25rem;
   padding: 1.1rem 1.25rem;
 }
 
-a.kpi {
-  color: inherit;
-}
-
-a.kpi:hover {
+.kpi:hover {
   background: var(--flaeche);
   text-decoration: none;
 }
 
-a.kpi:hover .kpi-wert {
+.kpi:hover .kpi-wert {
   color: var(--blau);
-}
-
-a.kpi:focus-visible {
-  outline: 2px solid var(--blau);
-  outline-offset: -2px;
 }
 
 .kpi + .kpi {
@@ -99,7 +91,7 @@ a.kpi:focus-visible {
   background: #fdf5f5;
 }
 
-a.kpi.dringend:hover {
+.kpi.dringend:hover {
   background: #fbeaea;
 }
 

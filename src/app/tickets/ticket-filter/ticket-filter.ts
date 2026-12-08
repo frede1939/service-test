@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
-import { TicketStatus } from '../../services/ticket-service';
+import { STATUS_REIHENFOLGE, TicketStatus } from '../../services/ticket-service';
 
 export interface TicketFilterWerte {
   q: string;
@@ -9,8 +9,6 @@ export interface TicketFilterWerte {
 }
 
 export const LEERER_FILTER: TicketFilterWerte = { q: '', status: [], sort: '' };
-
-export const STATUS_REIHENFOLGE: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
 
 /** Wie lange nach dem letzten Tastendruck gesucht wird. */
 const SUCH_VERZOEGERUNG_MS = 300;

@@ -3,6 +3,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'DONE';
+
+/** Alle Status in der Reihenfolge, in der sie überall angezeigt werden. */
+export const STATUS_REIHENFOLGE: readonly TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
 export type TicketPriority = 1 | 2 | 3;
 
 export interface Ticket {

@@ -7,6 +7,7 @@ import { convertToParamMap, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TicketsPage, filterAusUrl, seiteAusUrl, urlParameter } from './tickets-page';
 import { TicketFilter } from '../ticket-filter/ticket-filter';
+import { klickeSeite, navigiert, seite } from '../../../testing/test-hilfen';
 
 describe('filterAusUrl', () => {
   it('liest Status, Suche und Sortierung', () => {
@@ -47,7 +48,6 @@ describe('seiteAusUrl / urlParameter', () => {
 
 describe('TicketsPage mit Filter in der URL', () => {
   let http: HttpTestingController;
-  const leer = { content: [], page: 0, size: 20, totalElements: 0 };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -62,17 +62,11 @@ describe('TicketsPage mit Filter in der URL', () => {
 
   afterEach(() => http.verify());
 
-  async function navigiert(): Promise<void> {
-    for (let i = 0; i < 3; i++) {
-      TestBed.tick();
-      await new Promise((r) => setTimeout(r));
-    }
-  }
 
   it('schreibt Filteränderungen und Blättern in die URL', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/', TicketsPage);
-    http.expectOne(() => true).flush({ ...leer, totalElements: 100 });
+    http.expectOne(() => true).flush(seite(0));
     await harness.fixture.whenStable();
     const location = TestBed.inject(Location);
 
@@ -80,18 +74,15 @@ describe('TicketsPage mit Filter in der URL', () => {
     filter.werteChange.emit({ q: 'drucker', status: ['OPEN'], sort: 'createdAt,desc' });
     await navigiert();
     expect(location.path()).toBe('?q=drucker&status=OPEN&sort=createdAt,desc');
-    http.expectOne((r) => r.params.get('q') === 'drucker').flush({ ...leer, totalElements: 100 });
+    http.expectOne((r) => r.params.get('q') === 'drucker').flush(seite(0));
     await harness.fixture.whenStable();
 
-    const seite3 = [...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
-      (b) => b.textContent?.trim() === '3',
-    );
-    seite3!.click();
+    klickeSeite(harness.routeNativeElement!, '3');
     await navigiert();
     expect(location.path()).toBe('?q=drucker&status=OPEN&sort=createdAt,desc&page=3');
     const req = http.expectOne((r) => r.params.get('page') === '2');
     expect(req.request.params.get('status')).toBe('OPEN');
-    req.flush({ ...leer, page: 2, totalElements: 100 });
+    req.flush(seite(2));
   });
 
   it('öffnet eine geteilte URL auf der richtigen Seite', async () => {
@@ -101,7 +92,7 @@ describe('TicketsPage mit Filter in der URL', () => {
     const req = http.expectOne(() => true);
     expect(req.request.params.get('page')).toBe('3');
     expect(req.request.params.get('status')).toBe('DONE');
-    req.flush({ ...leer, page: 3, totalElements: 100 });
+    req.flush(seite(3));
   });
 
   it('öffnet /?status=OPEN gefiltert und lädt ohne Filter, wenn der Link auf / zurückführt', async () => {
@@ -111,7 +102,7 @@ describe('TicketsPage mit Filter in der URL', () => {
     const gefiltert = http.expectOne((r) => r.url.endsWith('/tickets'));
     expect(gefiltert.request.params.get('status')).toBe('OPEN');
     expect(gefiltert.request.params.get('sort')).toBe('priority');
-    gefiltert.flush(leer);
+    gefiltert.flush(seite(0, 0));
     await harness.fixture.whenStable();
 
     const haken = harness.routeNativeElement!.querySelector<HTMLInputElement>('input[type="checkbox"][value="OPEN"]');
@@ -120,6 +111,6 @@ describe('TicketsPage mit Filter in der URL', () => {
     await harness.navigateByUrl('/', TicketsPage);
     const alle = http.expectOne((r) => r.url.endsWith('/tickets'));
     expect(alle.request.params.has('status')).toBe(false);
-    alle.flush(leer);
+    alle.flush(seite(0, 0));
   });
 });

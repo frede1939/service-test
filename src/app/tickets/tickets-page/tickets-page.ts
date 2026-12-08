@@ -4,8 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject, catchError, map, switchMap } from 'rxjs';
 import { TicketList } from '../ticket-list/ticket-list';
 import { Pagination } from '../../shared/pagination/pagination';
-import { Page, Ticket, TicketService, TicketStatus } from '../../services/ticket-service';
-import { LEERER_FILTER, STATUS_REIHENFOLGE, TicketFilter, TicketFilterWerte } from '../ticket-filter/ticket-filter';
+import { Page, STATUS_REIHENFOLGE, Ticket, TicketService, TicketStatus } from '../../services/ticket-service';
+import { LEERER_FILTER, TicketFilter, TicketFilterWerte } from '../ticket-filter/ticket-filter';
 import { MehrErgebnis, MehrereStatusLader } from './mehrere-status-lader';
 
 /** Anzahl Seiten einer API-Antwort; 0, falls die API eine unbrauchbare size liefert. */
@@ -42,9 +42,9 @@ export function urlParameter(werte: TicketFilterWerte, page = 0): Params {
   };
 }
 
-/** Alle drei Status gewählt heisst dasselbe wie keiner: kein Filter. */
+/** Alle Status gewählt heisst dasselbe wie keiner: kein Filter. */
 function effektiveStatus(status: TicketStatus[]): TicketStatus[] {
-  return status.length === 3 ? [] : status;
+  return status.length === STATUS_REIHENFOLGE.length ? [] : status;
 }
 
 /**
@@ -211,8 +211,8 @@ export class TicketsPage {
   /** Blättern legt einen Verlaufseintrag an: Zurück führt auf die vorige Seite. */
   protected seiteWaehlen(page: number): void {
     if (page === seiteAusUrl(this.route.snapshot.queryParamMap)) {
-      // gleiche URL ändert nichts; nach einem Ladefehler soll der Klick aber neu versuchen
-      this.load(page);
+      // gleiche URL ändert nichts; nach einem Ladefehler soll der Klick aber neu laden, was die URL sagt
+      this.ausUrlLaden(this.route.snapshot.queryParamMap);
       return;
     }
     this.zurUrl(this.filter(), page, { ersetzen: false });

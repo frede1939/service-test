@@ -2,7 +2,7 @@ import { Component, computed, inject, resource } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ListOptions, TicketService, TicketStatus } from '../services/ticket-service';
+import { ListOptions, STATUS_REIHENFOLGE, TicketService, TicketStatus } from '../services/ticket-service';
 import { PriorityBadge, StatusBadge } from '../tickets/ticket-badges/ticket-badges';
 import { ladeStatusZahlen, zaehleNachPrioritaet } from './dashboard-daten';
 
@@ -32,7 +32,14 @@ export class DashboardPage {
   private readonly service = inject(TicketService);
   private readonly laden = (opts: ListOptions) => this.service.list(opts);
 
-  protected readonly statusFolge: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
+  protected readonly statusFolge = STATUS_REIHENFOLGE;
+
+  /** Beschriftung der Status-Kacheln; ein Klick öffnet die Liste mit diesem Status. */
+  protected readonly statusKachel: Record<TicketStatus, { label: string; title: string }> = {
+    OPEN: { label: 'Offen', title: 'Offene Tickets anzeigen' },
+    IN_PROGRESS: { label: 'In Arbeit', title: 'Tickets in Arbeit anzeigen' },
+    DONE: { label: 'Erledigt', title: 'Erledigte Tickets anzeigen' },
+  };
 
   /** Anzahl pro Status (4 kleine Anfragen). */
   protected readonly zahlen = rxResource({ stream: () => ladeStatusZahlen(this.laden) });

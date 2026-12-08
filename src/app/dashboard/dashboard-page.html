@@ -12,18 +12,12 @@
 <!-- Kennzahlen-Reihe -->
 @let z = this.z();
 <section class="kpis" aria-label="Kennzahlen">
-  <a class="kpi" routerLink="/" [queryParams]="{ status: 'OPEN' }" title="Offene Tickets anzeigen">
-    <span class="kpi-label"><span class="punkt OPEN" aria-hidden="true"></span>Offen</span>
-    <span class="kpi-wert" data-kpi="OPEN">{{ zahl(z?.OPEN) }}</span>
-  </a>
-  <a class="kpi" routerLink="/" [queryParams]="{ status: 'IN_PROGRESS' }" title="Tickets in Arbeit anzeigen">
-    <span class="kpi-label"><span class="punkt IN_PROGRESS" aria-hidden="true"></span>In Arbeit</span>
-    <span class="kpi-wert" data-kpi="IN_PROGRESS">{{ zahl(z?.IN_PROGRESS) }}</span>
-  </a>
-  <a class="kpi" routerLink="/" [queryParams]="{ status: 'DONE' }" title="Erledigte Tickets anzeigen">
-    <span class="kpi-label"><span class="punkt DONE" aria-hidden="true"></span>Erledigt</span>
-    <span class="kpi-wert" data-kpi="DONE">{{ zahl(z?.DONE) }}</span>
-  </a>
+  @for (s of statusFolge; track s) {
+    <a class="kpi" routerLink="/" [queryParams]="{ status: s }" [title]="statusKachel[s].title">
+      <span class="kpi-label"><span class="punkt" [class]="s" aria-hidden="true"></span>{{ statusKachel[s].label }}</span>
+      <span class="kpi-wert" [attr.data-kpi]="s">{{ zahl(z?.[s]) }}</span>
+    </a>
+  }
   <a class="kpi" routerLink="/" title="Alle Tickets anzeigen">
     <span class="kpi-label">Gesamt</span>
     <span class="kpi-wert" data-kpi="gesamt">{{ zahl(z?.gesamt) }}</span>

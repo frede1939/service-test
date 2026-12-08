@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { TicketsPage } from './tickets-page';
 import { TicketFilter } from '../ticket-filter/ticket-filter';
+import { klickeSeite, navigiert, seite } from '../../../testing/test-hilfen';
 
 describe('TicketsPage', () => {
   let fixture: ComponentFixture<TicketsPage>;
@@ -22,13 +23,6 @@ describe('TicketsPage', () => {
 
   afterEach(() => http.verify());
 
-  /** Filter und Seite laufen über die URL: erst die Navigation abwarten, dann kommt die Anfrage. */
-  async function navigiert(): Promise<void> {
-    for (let i = 0; i < 3; i++) {
-      TestBed.tick();
-      await new Promise((r) => setTimeout(r));
-    }
-  }
 
   it('lädt die Tickets mit page=0&size=20 und reicht sie an die TicketList weiter', async () => {
     const req = http.expectOne(
@@ -49,18 +43,14 @@ describe('TicketsPage', () => {
   });
 
   it('lädt beim Klick auf eine Seitenzahl die gewählte Seite', async () => {
-    const leereSeite = (page: number) => ({ content: [], page, size: 20, totalElements: 100 });
-    http.expectOne((r) => r.params.get('page') === '0').flush(leereSeite(0));
+    http.expectOne((r) => r.params.get('page') === '0').flush(seite(0));
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
-    const seite3 = [...el.querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
-      (b) => b.textContent?.trim() === '3',
-    );
-    seite3!.click();
+    klickeSeite(el, '3');
     await navigiert();
 
-    http.expectOne((r) => r.params.get('page') === '2' && r.params.get('size') === '20').flush(leereSeite(2));
+    http.expectOne((r) => r.params.get('page') === '2' && r.params.get('size') === '20').flush(seite(2));
     await fixture.whenStable();
 
     expect(fixture.componentInstance.page()).toBe(2);
@@ -68,7 +58,6 @@ describe('TicketsPage', () => {
   });
 
   describe('Suche und Filter', () => {
-    const seite = (page: number, totalElements = 100) => ({ content: [], page, size: 20, totalElements });
     const filterKomponente = () => fixture.debugElement.query(By.directive(TicketFilter)).componentInstance as TicketFilter;
 
     it('lädt mit neuen Filtern wieder ab Seite 1 und schickt q, status und sort mit', async () => {
@@ -98,10 +87,7 @@ describe('TicketsPage', () => {
       http.expectOne((r) => r.params.get('q') === 'drucker').flush(seite(0));
       await fixture.whenStable();
 
-      const seite2 = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
-        (b) => b.textContent?.trim() === '2',
-      );
-      seite2!.click();
+      klickeSeite(fixture.nativeElement, '2');
       await navigiert();
 
       const req = http.expectOne((r) => r.params.get('page') === '1');
@@ -198,15 +184,8 @@ describe('TicketsPage', () => {
   });
 
   describe('Robustheit', () => {
-    const seite = (page: number, totalElements = 100, size = 20) => ({ content: [], page, size, totalElements });
     const el = () => fixture.nativeElement as HTMLElement;
 
-    function klickeSeite(label: string): void {
-      const button = [...el().querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
-        (b) => b.textContent?.trim() === label,
-      );
-      button!.click();
-    }
 
     async function ersteSeiteLaden(): Promise<void> {
       http.expectOne((r) => r.params.get('page') === '0').flush(seite(0));
@@ -216,10 +195,10 @@ describe('TicketsPage', () => {
     it('bricht die alte Anfrage ab, wenn schnell eine andere Seite gewählt wird', async () => {
       await ersteSeiteLaden();
 
-      klickeSeite('3');
+      klickeSeite(el(), '3');
 
       await navigiert();
-      klickeSeite('4');
+      klickeSeite(el(), '4');
       await navigiert();
 
       const alt = http.expectOne((r) => r.params.get('page') === '2');
@@ -234,7 +213,7 @@ describe('TicketsPage', () => {
     it('zeigt eine Fehlermeldung und erholt sich beim nächsten Versuch', async () => {
       await ersteSeiteLaden();
 
-      klickeSeite('4');
+      klickeSeite(el(), '4');
 
       await navigiert();
       http.expectOne((r) => r.params.get('page') === '3').flush(null, { status: 500, statusText: 'Server Error' });
@@ -242,7 +221,7 @@ describe('TicketsPage', () => {
       expect(el().querySelector('.error')?.textContent).toContain('nicht geladen');
       expect(fixture.componentInstance.page()).toBe(0);
 
-      klickeSeite('4');
+      klickeSeite(el(), '4');
 
       await navigiert();
       http.expectOne((r) => r.params.get('page') === '3').flush(seite(3));
@@ -254,7 +233,7 @@ describe('TicketsPage', () => {
     it('springt auf die letzte gültige Seite, wenn die gewählte nicht mehr existiert', async () => {
       await ersteSeiteLaden();
 
-      klickeSeite('5');
+      klickeSeite(el(), '5');
 
       await navigiert();
       // inzwischen gibt es nur noch 60 Tickets = 3 Seiten

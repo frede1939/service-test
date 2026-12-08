@@ -4,6 +4,7 @@ import { HttpRequest } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { DashboardPage } from './dashboard-page';
+import { weiterlaufen } from '../../testing/test-hilfen';
 import { Ticket, TicketPriority, TicketStatus } from '../services/ticket-service';
 
 describe('DashboardPage', () => {
@@ -21,11 +22,6 @@ describe('DashboardPage', () => {
     ticket(10, 'DONE', 2, '2026-12-01T10:00:00Z'),
   ];
 
-  /** Lässt Effekte und Promises laufen, damit die Komponente ihre nächsten Anfragen abschickt. */
-  async function weiterlaufen(): Promise<void> {
-    TestBed.tick();
-    await new Promise((r) => setTimeout(r));
-  }
 
   /**
    * Beantwortet alle offenen Anfragen wie die echte API, bis keine mehr kommen.

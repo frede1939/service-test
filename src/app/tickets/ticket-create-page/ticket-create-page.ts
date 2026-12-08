@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ApiFehler, CreateTicketDto, TicketPriority, TicketService, TicketStatus } from '../../services/ticket-service';
+import { ApiFehler, CreateTicketDto, STATUS_REIHENFOLGE, TicketPriority, TicketService, TicketStatus } from '../../services/ticket-service';
 
 /** Formular für ein neues Ticket. Speichert per POST direkt auf der API. */
 @Component({
@@ -20,7 +20,7 @@ export class TicketCreatePage {
     { wert: 2, label: 'Middle' },
     { wert: 3, label: 'Low' },
   ];
-  protected readonly status: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
+  protected readonly status = STATUS_REIHENFOLGE;
 
   // Gleiche Regeln wie die API (Titel 3–120 Zeichen, Beschreibung höchstens 2000)
   protected readonly form = inject(NonNullableFormBuilder).group({
