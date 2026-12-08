@@ -36,4 +36,22 @@ describe('TicketsPage', () => {
     expect(fixture.componentInstance.tickets().length).toBe(1);
     expect((fixture.nativeElement as HTMLElement).querySelector('app-ticket-list tbody')?.textContent).toContain('Drucker defekt');
   });
+
+  it('lädt beim Klick auf eine Seitenzahl die gewählte Seite', async () => {
+    const leereSeite = (page: number) => ({ content: [], page, size: 20, totalElements: 100 });
+    http.expectOne((r) => r.params.get('page') === '0').flush(leereSeite(0));
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const seite3 = [...el.querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
+      (b) => b.textContent?.trim() === '3',
+    );
+    seite3!.click();
+
+    http.expectOne((r) => r.params.get('page') === '2' && r.params.get('size') === '20').flush(leereSeite(2));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.page()).toBe(2);
+    expect(el.querySelector('app-pagination .active')?.textContent?.trim()).toBe('3');
+  });
 });
