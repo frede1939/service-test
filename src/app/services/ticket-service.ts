@@ -45,7 +45,12 @@ export interface Page<T> {
 export interface ListOptions {
   page?: number;
   size?: number;
+  /** Suche in Titel und Beschreibung (Gross-/Kleinschreibung egal). */
   q?: string;
+  /** Die API filtert immer nur nach einem Status. */
+  status?: TicketStatus;
+  /** Feld (id, title, status, priority, createdAt), absteigend mit ",desc". */
+  sort?: string;
 }
 
 @Service()
@@ -59,6 +64,12 @@ export class TicketService {
       .set('size', opts.size ?? 20);
     if (opts.q) {
       params = params.set('q', opts.q);
+    }
+    if (opts.status) {
+      params = params.set('status', opts.status);
+    }
+    if (opts.sort) {
+      params = params.set('sort', opts.sort);
     }
     return this.http.get<Page<Ticket>>(this.baseUrl, { params });
   }

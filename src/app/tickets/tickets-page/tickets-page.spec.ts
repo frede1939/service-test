@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { TicketsPage } from './tickets-page';
+import { TicketFilter } from '../ticket-filter/ticket-filter';
 
 describe('TicketsPage', () => {
   let fixture: ComponentFixture<TicketsPage>;
@@ -54,6 +56,46 @@ describe('TicketsPage', () => {
 
     expect(fixture.componentInstance.page()).toBe(2);
     expect(el.querySelector('app-pagination .active')?.textContent?.trim()).toBe('3');
+  });
+
+  describe('Suche und Filter', () => {
+    const seite = (page: number, totalElements = 100) => ({ content: [], page, size: 20, totalElements });
+    const filterKomponente = () => fixture.debugElement.query(By.directive(TicketFilter)).componentInstance as TicketFilter;
+
+    it('lädt mit neuen Filtern wieder ab Seite 1 und schickt q, status und sort mit', async () => {
+      http.expectOne((r) => r.params.get('page') === '0').flush(seite(0));
+      await fixture.whenStable();
+
+      filterKomponente().werteChange.emit({ q: 'drucker', status: 'DONE', sort: 'createdAt,desc' });
+
+      const req = http.expectOne((r) => r.url.endsWith('/tickets'));
+      expect(req.request.params.get('page')).toBe('0');
+      expect(req.request.params.get('q')).toBe('drucker');
+      expect(req.request.params.get('status')).toBe('DONE');
+      expect(req.request.params.get('sort')).toBe('createdAt,desc');
+      req.flush(seite(0, 79));
+      await fixture.whenStable();
+
+      expect((fixture.nativeElement as HTMLElement).querySelector('.summary')?.textContent).toContain('79 Tickets');
+    });
+
+    it('behält die Filter beim Blättern', async () => {
+      http.expectOne((r) => r.params.get('page') === '0').flush(seite(0));
+      await fixture.whenStable();
+      filterKomponente().werteChange.emit({ q: 'drucker', status: '', sort: '' });
+      http.expectOne((r) => r.params.get('q') === 'drucker').flush(seite(0));
+      await fixture.whenStable();
+
+      const seite2 = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
+        (b) => b.textContent?.trim() === '2',
+      );
+      seite2!.click();
+
+      const req = http.expectOne((r) => r.params.get('page') === '1');
+      expect(req.request.params.get('q')).toBe('drucker');
+      expect(req.request.params.has('status')).toBe(false);
+      req.flush(seite(1));
+    });
   });
 
   describe('Robustheit', () => {

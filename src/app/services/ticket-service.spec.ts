@@ -46,6 +46,24 @@ describe('TicketService', () => {
     req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
   });
 
+  it('schickt status und sort mit, wenn gesetzt', () => {
+    service.list({ status: 'DONE', sort: 'createdAt,desc' }).subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/tickets'));
+    expect(req.request.params.get('status')).toBe('DONE');
+    expect(req.request.params.get('sort')).toBe('createdAt,desc');
+    req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
+  });
+
+  it('schickt status und sort nicht mit, wenn nicht gesetzt', () => {
+    service.list({ status: undefined, sort: '' }).subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/tickets'));
+    expect(req.request.params.has('status')).toBe(false);
+    expect(req.request.params.has('sort')).toBe(false);
+    req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
+  });
+
   it('ruft GET /tickets/4211 auf', () => {
     service.byId(4211).subscribe();
 

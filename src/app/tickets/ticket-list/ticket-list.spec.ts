@@ -52,6 +52,6 @@ describe('TicketList', () => {
     fixture.componentRef.setInput('tickets', []);
     await fixture.whenStable();
 
-    expect(rows()[0].textContent).toContain('Keine Tickets vorhanden');
+    expect(rows()[0].textContent).toContain('Keine Tickets gefunden');
   });
 });

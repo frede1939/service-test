@@ -1,0 +1,29 @@
+<div class="filter" role="search">
+  <input
+    #suchfeld
+    type="search"
+    class="suche"
+    placeholder="Suchen in Titel und Beschreibung …"
+    aria-label="Tickets durchsuchen"
+    [value]="werte().q"
+    (input)="getippt()"
+    (keydown.enter)="sucheUebernehmen()"
+  />
+
+  <select aria-label="Nach Status filtern" (change)="statusGewaehlt($any($event.target).value)">
+    <option value="" [selected]="werte().status === ''">Alle Status</option>
+    @for (s of statusOptionen; track s) {
+      <option [value]="s" [selected]="werte().status === s">{{ s }}</option>
+    }
+  </select>
+
+  <select aria-label="Sortierung" (change)="sortGewaehlt($any($event.target).value)">
+    @for (o of sortOptionen; track o.wert) {
+      <option [value]="o.wert" [selected]="werte().sort === o.wert">{{ o.label }}</option>
+    }
+  </select>
+
+  @if (aktiv()) {
+    <button type="button" class="reset" (click)="zuruecksetzen()">Zurücksetzen</button>
+  }
+</div>

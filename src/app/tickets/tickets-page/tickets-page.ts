@@ -4,7 +4,8 @@ import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { TicketList } from '../ticket-list/ticket-list';
 import { Pagination } from '../../shared/pagination/pagination';
-import { Page, Ticket, TicketService } from '../../services/ticket-service';
+import { ListOptions, Page, Ticket, TicketService } from '../../services/ticket-service';
+import { LEERER_FILTER, TicketFilter, TicketFilterWerte } from '../ticket-filter/ticket-filter';
 
 /** Anzahl Seiten einer API-Antwort; 0, falls die API eine unbrauchbare size liefert. */
 function seitenAnzahl(seite: Page<unknown>): number {
@@ -14,9 +15,10 @@ function seitenAnzahl(seite: Page<unknown>): number {
 /** Schlaue Komponente: holt die Daten und reicht sie an die dummen Komponenten weiter. */
 @Component({
   selector: 'app-tickets-page',
-  imports: [TicketList, Pagination, RouterLink],
+  imports: [TicketList, Pagination, RouterLink, TicketFilter],
   template: `
     <div class="toolbar">
+      <app-ticket-filter class="filter" [werte]="filter()" (werteChange)="filtern($event)" />
       <a routerLink="/tickets/neu" class="new">+ Neues Ticket</a>
     </div>
     @if (fehler()) {
@@ -39,9 +41,15 @@ function seitenAnzahl(seite: Page<unknown>): number {
     }
     .toolbar {
       display: flex;
-      justify-content: flex-end;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.5rem 1rem;
+    }
+    .filter {
+      flex: 1 1 32rem;
     }
     .new {
+      white-space: nowrap;
       padding: 0.5rem 1rem;
       border-radius: 6px;
       background: #2563eb;
@@ -64,11 +72,12 @@ function seitenAnzahl(seite: Page<unknown>): number {
 })
 export class TicketsPage {
   private readonly service = inject(TicketService);
-  private readonly seitenWunsch = new Subject<number>();
+  private readonly anfragen = new Subject<ListOptions>();
 
   /** Die zuletzt geladene Seite, so wie die API sie liefert. Alles andere wird daraus abgeleitet. */
   protected readonly seite = signal<Page<Ticket> | null>(null);
   readonly fehler = signal(false);
+  readonly filter = signal<TicketFilterWerte>(LEERER_FILTER);
 
   readonly tickets = computed(() => this.seite()?.content ?? []);
   readonly page = computed(() => this.seite()?.page ?? 0);
@@ -78,11 +87,11 @@ export class TicketsPage {
   });
 
   constructor() {
-    this.seitenWunsch
+    this.anfragen
       .pipe(
-        // Neuer Seitenwunsch bricht die noch laufende Anfrage ab: die zuletzt gewählte Seite gewinnt
-        switchMap((page) =>
-          this.service.list({ page }).pipe(
+        // Neue Anfrage (Seite oder Filter) bricht die laufende ab: die letzte Wahl gewinnt
+        switchMap((opts) =>
+          this.service.list(opts).pipe(
             catchError(() => {
               this.fehler.set(true);
               return EMPTY;
@@ -104,8 +113,16 @@ export class TicketsPage {
     this.load(0);
   }
 
+  /** Lädt die gewünschte Seite mit den aktuellen Filtern. */
   protected load(page: number): void {
+    const { q, status, sort } = this.filter();
     this.fehler.set(false);
-    this.seitenWunsch.next(page);
+    this.anfragen.next({ page, q, status: status || undefined, sort });
+  }
+
+  /** Neue Filter gelten ab Seite 1. */
+  protected filtern(werte: TicketFilterWerte): void {
+    this.filter.set(werte);
+    this.load(0);
   }
 }
