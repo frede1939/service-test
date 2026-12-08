@@ -1,0 +1,33 @@
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Titel</th>
+      <th>Status</th>
+      <th>Priorität</th>
+      <th>Erstellt</th>
+      <th>Zuständig</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (ticket of tickets(); track ticket.id) {
+      <tr>
+        <td>{{ ticket.id }}</td>
+        <td>
+          <strong>{{ ticket.title }}</strong>
+          @if (ticket.description) {
+            <br /><small>{{ ticket.description }}</small>
+          }
+        </td>
+        <td><span class="status" [class]="ticket.status">{{ ticket.status }}</span></td>
+        <td>{{ ticket.priority }}</td>
+        <td>{{ ticket.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+        <td>{{ ticket.assignee ?? '–' }}</td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6" class="empty">Keine Tickets vorhanden.</td>
+      </tr>
+    }
+  </tbody>
+</table>

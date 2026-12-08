@@ -14,6 +14,14 @@ export interface Ticket {
   status: TicketStatus;
   createdAt: string;
   assignee: string | null;
+  labels?: string[];
+  reporter?: Reporter;
+}
+
+export interface Reporter {
+  id: number;
+  name: string;
+  email: string;
 }
 
 export type CreateTicketDto = Pick<Ticket, 'title' | 'description' | 'priority' | 'status'>;
@@ -34,7 +42,7 @@ export interface ListOptions {
 @Service()
 export class TicketService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/tickets';
+  private readonly baseUrl = 'https://ticketing-api.atoll.swiss/api/tickets';
 
   list(opts: ListOptions = {}): Observable<Page<Ticket>> {
     let params = new HttpParams()

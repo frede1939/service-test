@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e5e5;
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+small {
+  color: #666;
+}
+
+.status {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: #eee;
+}
+
+.status.OPEN {
+  background: #dbeafe;
+}
+
+.status.IN_PROGRESS {
+  background: #fef3c7;
+}
+
+.status.DONE {
+  background: #dcfce7;
+}
+
+.empty {
+  text-align: center;
+  color: #666;
+}
