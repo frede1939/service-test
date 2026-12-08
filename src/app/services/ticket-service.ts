@@ -1,5 +1,6 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'DONE';
 export type TicketPriority = 1 | 2 | 3;
@@ -34,4 +35,11 @@ export interface ListOptions {
 export class TicketService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/tickets';
+
+  list(opts: ListOptions = {}): Observable<Page<Ticket>> {
+    const params = new HttpParams()
+      .set('page', opts.page ?? 0)
+      .set('size', opts.size ?? 20);
+    return this.http.get<Page<Ticket>>(this.baseUrl, { params });
+  }
 }
