@@ -54,4 +54,81 @@ describe('TicketsPage', () => {
     expect(fixture.componentInstance.page()).toBe(2);
     expect(el.querySelector('app-pagination .active')?.textContent?.trim()).toBe('3');
   });
+
+  describe('Robustheit', () => {
+    const seite = (page: number, totalElements = 100, size = 20) => ({ content: [], page, size, totalElements });
+    const el = () => fixture.nativeElement as HTMLElement;
+
+    function klickeSeite(label: string): void {
+      const button = [...el().querySelectorAll<HTMLButtonElement>('app-pagination .page')].find(
+        (b) => b.textContent?.trim() === label,
+      );
+      button!.click();
+    }
+
+    async function ersteSeiteLaden(): Promise<void> {
+      http.expectOne((r) => r.params.get('page') === '0').flush(seite(0));
+      await fixture.whenStable();
+    }
+
+    it('bricht die alte Anfrage ab, wenn schnell eine andere Seite gewählt wird', async () => {
+      await ersteSeiteLaden();
+
+      klickeSeite('3');
+      klickeSeite('4');
+
+      const alt = http.expectOne((r) => r.params.get('page') === '2');
+      const neu = http.expectOne((r) => r.params.get('page') === '3');
+      expect(alt.cancelled).toBe(true);
+
+      neu.flush(seite(3));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.page()).toBe(3);
+    });
+
+    it('zeigt eine Fehlermeldung und erholt sich beim nächsten Versuch', async () => {
+      await ersteSeiteLaden();
+
+      klickeSeite('4');
+      http.expectOne((r) => r.params.get('page') === '3').flush(null, { status: 500, statusText: 'Server Error' });
+      await fixture.whenStable();
+      expect(el().querySelector('.error')?.textContent).toContain('nicht geladen');
+      expect(fixture.componentInstance.page()).toBe(0);
+
+      klickeSeite('4');
+      http.expectOne((r) => r.params.get('page') === '3').flush(seite(3));
+      await fixture.whenStable();
+      expect(el().querySelector('.error')).toBeNull();
+      expect(fixture.componentInstance.page()).toBe(3);
+    });
+
+    it('springt auf die letzte gültige Seite, wenn die gewählte nicht mehr existiert', async () => {
+      await ersteSeiteLaden();
+
+      klickeSeite('5');
+      // inzwischen gibt es nur noch 60 Tickets = 3 Seiten
+      http.expectOne((r) => r.params.get('page') === '4').flush(seite(4, 60));
+      http.expectOne((r) => r.params.get('page') === '2').flush(seite(2, 60));
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.page()).toBe(2);
+      expect(fixture.componentInstance.totalPages()).toBe(3);
+    });
+
+    it('verkraftet size=0 in der Antwort ohne kaputte Seitenleiste', async () => {
+      http.expectOne((r) => r.params.get('page') === '0').flush(seite(0, 5, 0));
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.totalPages()).toBe(0);
+      expect(el().querySelector('app-pagination nav')).toBeNull();
+    });
+
+    it('zeigt die Ticket-Anzahl erst, wenn die erste Antwort da ist', async () => {
+      await fixture.whenStable();
+      expect(el().querySelector('.summary')).toBeNull();
+
+      await ersteSeiteLaden();
+      expect(el().querySelector('.summary')?.textContent).toContain('100 Tickets');
+    });
+  });
 });

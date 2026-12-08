@@ -62,6 +62,17 @@ describe('Pagination', () => {
     expect((el.querySelector('[aria-label="Nächste Seite"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('meldet keine Seite außerhalb des gültigen Bereichs', async () => {
+    // z. B. wenn die API page=5 liefert, es aber nur noch 3 Seiten gibt
+    const el = await render(5, 3);
+    const emitted: number[] = [];
+    fixture.componentInstance.pageChange.subscribe((p) => emitted.push(p));
+
+    (el.querySelector('[aria-label="Vorherige Seite"]') as HTMLButtonElement).click();
+
+    expect(emitted).toEqual([]);
+  });
+
   it('blendet sich bei nur einer Seite aus', async () => {
     expect((await render(0, 1)).querySelector('nav')).toBeNull();
   });

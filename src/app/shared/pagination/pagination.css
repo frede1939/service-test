@@ -1,10 +1,13 @@
+:host {
+  display: block;
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0.25rem;
-  font-family: system-ui, sans-serif;
 }
 
 button {

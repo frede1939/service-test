@@ -1,6 +1,6 @@
 @if (totalPages() > 1) {
   <nav aria-label="Seiten">
-    <button type="button" class="nav" (click)="select(page() - 1)" [disabled]="page() === 0" aria-label="Vorherige Seite">‹</button>
+    <button type="button" (click)="select(page() - 1)" [disabled]="page() === 0" aria-label="Vorherige Seite">‹</button>
 
     @for (item of items(); track $index) {
       @if (item === 'gap') {
@@ -18,6 +18,6 @@
       }
     }
 
-    <button type="button" class="nav" (click)="select(page() + 1)" [disabled]="page() + 1 >= totalPages()" aria-label="Nächste Seite">›</button>
+    <button type="button" (click)="select(page() + 1)" [disabled]="page() + 1 >= totalPages()" aria-label="Nächste Seite">›</button>
   </nav>
 }
