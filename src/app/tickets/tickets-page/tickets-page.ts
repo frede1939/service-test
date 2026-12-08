@@ -1,16 +1,29 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, map, switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { TicketList } from '../ticket-list/ticket-list';
 import { Pagination } from '../../shared/pagination/pagination';
-import { ListOptions, Page, Ticket, TicketService } from '../../services/ticket-service';
+import { Page, Ticket, TicketService, TicketStatus } from '../../services/ticket-service';
 import { LEERER_FILTER, TicketFilter, TicketFilterWerte } from '../ticket-filter/ticket-filter';
+import { MehrErgebnis, MehrereStatusLader } from './mehrere-status-lader';
 
 /** Anzahl Seiten einer API-Antwort; 0, falls die API eine unbrauchbare size liefert. */
 function seitenAnzahl(seite: Page<unknown>): number {
   return seite.size > 0 ? Math.ceil(seite.totalElements / seite.size) : 0;
 }
+
+/** Alle drei Status gewählt heisst dasselbe wie keiner: kein Filter. */
+function effektiveStatus(status: TicketStatus[]): TicketStatus[] {
+  return status.length === 3 ? [] : status;
+}
+
+/**
+ * Was gerade angezeigt wird:
+ * - seiten: die API filtert selbst (kein oder ein Status), normale Seitenleiste
+ * - mehr: mehrere Status, im Browser zusammengeführt, mit „Mehr laden“
+ */
+type Ansicht = { art: 'seiten'; seite: Page<Ticket> } | { art: 'mehr'; ergebnis: MehrErgebnis };
 
 /** Schlaue Komponente: holt die Daten und reicht sie an die dummen Komponenten weiter. */
 @Component({
@@ -25,9 +38,23 @@ function seitenAnzahl(seite: Page<unknown>): number {
       <p class="error" role="alert">Die Tickets konnten nicht geladen werden.</p>
     }
     <app-ticket-list [tickets]="tickets()" />
-    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
-    @if (seite(); as s) {
-      <p class="summary">{{ s.totalElements }} Tickets</p>
+    @if (ansicht()?.art === 'mehr') {
+      @if (mehrMoeglich()) {
+        <button type="button" class="mehr" (click)="mehrLaden()" [disabled]="laedt()">
+          {{ laedt() ? 'Lade …' : 'Mehr laden' }}
+        </button>
+      }
+    } @else {
+      <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+    }
+    @if (ansicht(); as a) {
+      <p class="summary">
+        @if (a.art === 'mehr') {
+          {{ tickets().length }} von {{ total() }} Tickets
+        } @else {
+          {{ total() }} Tickets
+        }
+      </p>
     }
   `,
   styles: `
@@ -59,6 +86,22 @@ function seitenAnzahl(seite: Page<unknown>): number {
     .new:hover {
       background: #1d4ed8;
     }
+    .mehr {
+      align-self: center;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid #d4d4d4;
+      border-radius: 6px;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .mehr:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+    .mehr:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
     .summary {
       margin: 0;
       text-align: center;
@@ -72,57 +115,97 @@ function seitenAnzahl(seite: Page<unknown>): number {
 })
 export class TicketsPage {
   private readonly service = inject(TicketService);
-  private readonly anfragen = new Subject<ListOptions>();
+  /** Jede Anfrage (Seite, Filter, Mehr laden) läuft hier durch; eine neue bricht die laufende ab. */
+  private readonly anfragen = new Subject<() => Observable<Ansicht>>();
+  private lader: MehrereStatusLader | null = null;
 
-  /** Die zuletzt geladene Seite, so wie die API sie liefert. Alles andere wird daraus abgeleitet. */
-  protected readonly seite = signal<Page<Ticket> | null>(null);
+  protected readonly ansicht = signal<Ansicht | null>(null);
   readonly fehler = signal(false);
+  protected readonly laedt = signal(false);
   readonly filter = signal<TicketFilterWerte>(LEERER_FILTER);
 
-  readonly tickets = computed(() => this.seite()?.content ?? []);
-  readonly page = computed(() => this.seite()?.page ?? 0);
+  readonly tickets = computed(() => {
+    const a = this.ansicht();
+    return !a ? [] : a.art === 'seiten' ? a.seite.content : a.ergebnis.tickets;
+  });
+  readonly total = computed(() => {
+    const a = this.ansicht();
+    return !a ? 0 : a.art === 'seiten' ? a.seite.totalElements : a.ergebnis.total;
+  });
+  readonly page = computed(() => {
+    const a = this.ansicht();
+    return a?.art === 'seiten' ? a.seite.page : 0;
+  });
   readonly totalPages = computed(() => {
-    const s = this.seite();
-    return s ? seitenAnzahl(s) : 0;
+    const a = this.ansicht();
+    return a?.art === 'seiten' ? seitenAnzahl(a.seite) : 0;
+  });
+  protected readonly mehrMoeglich = computed(() => {
+    const a = this.ansicht();
+    return a?.art === 'mehr' && a.ergebnis.mehrMoeglich;
   });
 
   constructor() {
     this.anfragen
       .pipe(
-        // Neue Anfrage (Seite oder Filter) bricht die laufende ab: die letzte Wahl gewinnt
-        switchMap((opts) =>
-          this.service.list(opts).pipe(
+        switchMap((anfrage) =>
+          anfrage().pipe(
             catchError(() => {
               this.fehler.set(true);
+              this.laedt.set(false);
               return EMPTY;
             }),
           ),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((seite) => {
-        const letzte = seitenAnzahl(seite) - 1;
-        if (seite.page > letzte && letzte >= 0) {
-          // Seite gibt es nicht mehr (z. B. Tickets gelöscht): auf die letzte gültige Seite springen
-          this.load(letzte);
-          return;
+      .subscribe((ansicht) => {
+        this.laedt.set(false);
+        if (ansicht.art === 'seiten') {
+          const letzte = seitenAnzahl(ansicht.seite) - 1;
+          if (ansicht.seite.page > letzte && letzte >= 0) {
+            // Seite gibt es nicht mehr (z. B. Tickets gelöscht): auf die letzte gültige Seite springen
+            this.load(letzte);
+            return;
+          }
         }
-        this.seite.set(seite);
+        this.ansicht.set(ansicht);
       });
 
     this.load(0);
   }
 
-  /** Lädt die gewünschte Seite mit den aktuellen Filtern. */
+  /** Lädt eine Seite, wenn die API selbst filtern kann (kein oder ein Status). */
   protected load(page: number): void {
-    const { q, status, sort } = this.filter();
-    this.fehler.set(false);
-    this.anfragen.next({ page, q, status: status || undefined, sort });
+    const { q, sort } = this.filter();
+    const [status] = effektiveStatus(this.filter().status);
+    this.starten(() => this.service.list({ page, q, sort, status }).pipe(map((seite) => ({ art: 'seiten', seite }) as const)));
   }
 
-  /** Neue Filter gelten ab Seite 1. */
+  /** Hängt bei mehreren Status den nächsten Block an. */
+  protected mehrLaden(): void {
+    const lader = this.lader;
+    if (lader) {
+      this.starten(() => lader.mehr().pipe(map((ergebnis) => ({ art: 'mehr', ergebnis }) as const)));
+    }
+  }
+
+  /** Neue Filter gelten ab Seite 1 bzw. ab dem ersten Block. */
   protected filtern(werte: TicketFilterWerte): void {
     this.filter.set(werte);
-    this.load(0);
+    const status = effektiveStatus(werte.status);
+    if (status.length >= 2) {
+      this.lader = new MehrereStatusLader((opts) => this.service.list(opts), status, { q: werte.q, sort: werte.sort });
+      this.mehrLaden();
+    } else {
+      this.lader = null;
+      this.load(0);
+    }
+  }
+
+  private starten(anfrage: () => Observable<Ansicht>): void {
+    this.fehler.set(false);
+    this.laedt.set(true);
+    this.anfragen.next(anfrage);
   }
 }

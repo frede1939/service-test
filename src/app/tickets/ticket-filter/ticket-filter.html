@@ -3,19 +3,27 @@
     #suchfeld
     type="search"
     class="suche"
-    placeholder="Suchen in Titel und Beschreibung …"
-    aria-label="Tickets durchsuchen"
+    placeholder="Suchen …"
+    title="Sucht in Titel und Beschreibung"
+    aria-label="Tickets in Titel und Beschreibung durchsuchen"
     [value]="werte().q"
     (input)="getippt()"
     (keydown.enter)="sucheUebernehmen()"
   />
 
-  <select aria-label="Nach Status filtern" (change)="statusGewaehlt($any($event.target).value)">
-    <option value="" [selected]="werte().status === ''">Alle Status</option>
+  <fieldset class="status" aria-label="Nach Status filtern">
     @for (s of statusOptionen; track s) {
-      <option [value]="s" [selected]="werte().status === s">{{ s }}</option>
+      <label class="chip" [class]="s" [class.an]="werte().status.includes(s)">
+        <input
+          type="checkbox"
+          [value]="s"
+          [checked]="werte().status.includes(s)"
+          (change)="statusUmschalten(s, $any($event.target).checked)"
+        />
+        {{ s }}
+      </label>
     }
-  </select>
+  </fieldset>
 
   <select aria-label="Sortierung" (change)="sortGewaehlt($any($event.target).value)">
     @for (o of sortOptionen; track o.wert) {

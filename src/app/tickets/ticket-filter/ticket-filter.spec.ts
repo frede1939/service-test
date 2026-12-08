@@ -21,11 +21,17 @@ describe('TicketFilter', () => {
   }
 
   const suchfeld = (el: HTMLElement) => el.querySelector<HTMLInputElement>('input[type=search]')!;
-  const selects = (el: HTMLElement) => el.querySelectorAll<HTMLSelectElement>('select');
+  const checkbox = (el: HTMLElement, status: string) => el.querySelector<HTMLInputElement>(`input[type=checkbox][value=${status}]`)!;
+  const sortierung = (el: HTMLElement) => el.querySelector<HTMLSelectElement>('select')!;
 
   function tippen(el: HTMLElement, text: string): void {
     suchfeld(el).value = text;
     suchfeld(el).dispatchEvent(new Event('input'));
+  }
+
+  function anklicken(box: HTMLInputElement): void {
+    box.checked = !box.checked;
+    box.dispatchEvent(new Event('change'));
   }
 
   it('sucht erst nach einer kurzen Tipp-Pause', async () => {
@@ -38,7 +44,7 @@ describe('TicketFilter', () => {
     expect(gemeldet).toEqual([]);
 
     vi.advanceTimersByTime(1);
-    expect(gemeldet).toEqual([{ q: 'druck', status: '', sort: '' }]);
+    expect(gemeldet).toEqual([{ q: 'druck', status: [], sort: '' }]);
   });
 
   it('sucht mit Enter sofort und ohne Leerzeichen am Rand', async () => {
@@ -48,27 +54,41 @@ describe('TicketFilter', () => {
     tippen(el, '  drucker ');
     suchfeld(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-    expect(gemeldet).toEqual([{ q: 'drucker', status: '', sort: '' }]);
+    expect(gemeldet).toEqual([{ q: 'drucker', status: [], sort: '' }]);
     vi.runAllTimers();
     expect(gemeldet.length).toBe(1); // der Timer meldet nicht ein zweites Mal
   });
 
-  it('meldet Status und Sortierung', async () => {
+  it('erlaubt mehrere Status und hält sie in fester Reihenfolge', async () => {
+    let el = await render();
+    anklicken(checkbox(el, 'IN_PROGRESS'));
+    expect(gemeldet.at(-1)!.status).toEqual(['IN_PROGRESS']);
+
+    // Elternkomponente übernimmt den neuen Wert
+    el = await render(gemeldet.at(-1)!);
+    anklicken(checkbox(el, 'OPEN'));
+    expect(gemeldet.at(-1)!.status).toEqual(['OPEN', 'IN_PROGRESS']);
+
+    el = await render(gemeldet.at(-1)!);
+    expect(checkbox(el, 'OPEN').checked).toBe(true);
+    expect(checkbox(el, 'IN_PROGRESS').checked).toBe(true);
+    expect(checkbox(el, 'DONE').checked).toBe(false);
+
+    anklicken(checkbox(el, 'OPEN'));
+    expect(gemeldet.at(-1)!.status).toEqual(['IN_PROGRESS']);
+  });
+
+  it('meldet die Sortierung', async () => {
     const el = await render();
 
-    selects(el)[0].value = 'DONE';
-    selects(el)[0].dispatchEvent(new Event('change'));
-    selects(el)[1].value = 'createdAt,desc';
-    selects(el)[1].dispatchEvent(new Event('change'));
+    sortierung(el).value = 'createdAt,desc';
+    sortierung(el).dispatchEvent(new Event('change'));
 
-    expect(gemeldet).toEqual([
-      { q: '', status: 'DONE', sort: '' },
-      { q: '', status: '', sort: 'createdAt,desc' }, // werte-Input ist im Test unverändert
-    ]);
+    expect(gemeldet).toEqual([{ q: '', status: [], sort: 'createdAt,desc' }]);
   });
 
   it('meldet nichts, wenn sich nichts geändert hat', async () => {
-    const el = await render({ q: 'drucker', status: '', sort: '' });
+    const el = await render({ q: 'drucker', status: [], sort: '' });
 
     tippen(el, ' drucker ');
     suchfeld(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
@@ -80,9 +100,9 @@ describe('TicketFilter', () => {
     let el = await render();
     expect(el.querySelector('.reset')).toBeNull();
 
-    el = await render({ q: 'drucker', status: 'OPEN', sort: 'title' });
+    el = await render({ q: 'drucker', status: ['OPEN'], sort: 'title' });
     expect(suchfeld(el).value).toBe('drucker');
-    expect(selects(el)[0].value).toBe('OPEN');
+    expect(checkbox(el, 'OPEN').checked).toBe(true);
 
     (el.querySelector('.reset') as HTMLButtonElement).click();
 

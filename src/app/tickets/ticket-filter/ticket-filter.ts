@@ -3,11 +3,14 @@ import { TicketStatus } from '../../services/ticket-service';
 
 export interface TicketFilterWerte {
   q: string;
-  status: TicketStatus | '';
+  /** Gewählte Status; leer heisst: alle. */
+  status: TicketStatus[];
   sort: string;
 }
 
-export const LEERER_FILTER: TicketFilterWerte = { q: '', status: '', sort: '' };
+export const LEERER_FILTER: TicketFilterWerte = { q: '', status: [], sort: '' };
+
+const STATUS_REIHENFOLGE: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
 
 /** Wie lange nach dem letzten Tastendruck gesucht wird. */
 const SUCH_VERZOEGERUNG_MS = 300;
@@ -25,7 +28,7 @@ export class TicketFilter {
   readonly werte = input.required<TicketFilterWerte>();
   readonly werteChange = output<TicketFilterWerte>();
 
-  protected readonly statusOptionen: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
+  protected readonly statusOptionen = STATUS_REIHENFOLGE;
   protected readonly sortOptionen = [
     { wert: '', label: 'Standard (Nr. aufsteigend)' },
     { wert: 'createdAt,desc', label: 'Neueste zuerst' },
@@ -37,7 +40,7 @@ export class TicketFilter {
 
   protected readonly aktiv = computed(() => {
     const w = this.werte();
-    return w.q !== '' || w.status !== '' || w.sort !== '';
+    return w.q !== '' || w.status.length > 0 || w.sort !== '';
   });
 
   private readonly suchfeld = viewChild.required<ElementRef<HTMLInputElement>>('suchfeld');
@@ -59,8 +62,15 @@ export class TicketFilter {
     this.melden({ q: this.suchfeld().nativeElement.value.trim() });
   }
 
-  protected statusGewaehlt(status: string): void {
-    this.melden({ status: status as TicketStatus | '' });
+  /** Status an- oder abwählen; die Liste bleibt immer in derselben Reihenfolge. */
+  protected statusUmschalten(status: TicketStatus, an: boolean): void {
+    const gewaehlt = new Set(this.werte().status);
+    if (an) {
+      gewaehlt.add(status);
+    } else {
+      gewaehlt.delete(status);
+    }
+    this.melden({ status: STATUS_REIHENFOLGE.filter((s) => gewaehlt.has(s)) });
   }
 
   protected sortGewaehlt(sort: string): void {
@@ -76,7 +86,7 @@ export class TicketFilter {
   private melden(aenderung: Partial<TicketFilterWerte>): void {
     const alt = this.werte();
     const neu = { ...alt, ...aenderung };
-    if (neu.q !== alt.q || neu.status !== alt.status || neu.sort !== alt.sort) {
+    if (neu.q !== alt.q || neu.status.join() !== alt.status.join() || neu.sort !== alt.sort) {
       this.werteChange.emit(neu);
     }
   }

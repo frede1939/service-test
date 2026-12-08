@@ -18,13 +18,59 @@ select {
 }
 
 .suche {
-  flex: 1 1 18rem;
+  flex: 1 1 10rem;
+  min-width: 10rem;
 }
 
 input:focus,
 select:focus {
   outline: 2px solid #93c5fd;
   border-color: #2563eb;
+}
+
+.status {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chip input {
+  margin: 0;
+}
+
+/* gewählte Status in den Farben der Status-Badges */
+.chip.an.OPEN {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.chip.an.IN_PROGRESS {
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.chip.an.DONE {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 2px solid #93c5fd;
 }
 
 .reset {
