@@ -37,9 +37,12 @@ export class TicketService {
   private readonly baseUrl = '/api/tickets';
 
   list(opts: ListOptions = {}): Observable<Page<Ticket>> {
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('page', opts.page ?? 0)
       .set('size', opts.size ?? 20);
+    if (opts.q !== undefined) {
+      params = params.set('q', opts.q);
+    }
     return this.http.get<Page<Ticket>>(this.baseUrl, { params });
   }
 }
