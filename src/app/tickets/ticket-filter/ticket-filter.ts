@@ -10,7 +10,7 @@ export interface TicketFilterWerte {
 
 export const LEERER_FILTER: TicketFilterWerte = { q: '', status: [], sort: '' };
 
-const STATUS_REIHENFOLGE: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
+export const STATUS_REIHENFOLGE: TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
 
 /** Wie lange nach dem letzten Tastendruck gesucht wird. */
 const SUCH_VERZOEGERUNG_MS = 300;

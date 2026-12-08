@@ -22,6 +22,14 @@ describe('TicketsPage', () => {
 
   afterEach(() => http.verify());
 
+  /** Filter und Seite laufen über die URL: erst die Navigation abwarten, dann kommt die Anfrage. */
+  async function navigiert(): Promise<void> {
+    for (let i = 0; i < 3; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r));
+    }
+  }
+
   it('lädt die Tickets mit page=0&size=20 und reicht sie an die TicketList weiter', async () => {
     const req = http.expectOne(
       (r) => r.url.endsWith('/tickets') && r.params.get('page') === '0' && r.params.get('size') === '20',
@@ -50,6 +58,7 @@ describe('TicketsPage', () => {
       (b) => b.textContent?.trim() === '3',
     );
     seite3!.click();
+    await navigiert();
 
     http.expectOne((r) => r.params.get('page') === '2' && r.params.get('size') === '20').flush(leereSeite(2));
     await fixture.whenStable();
@@ -68,6 +77,8 @@ describe('TicketsPage', () => {
 
       filterKomponente().werteChange.emit({ q: 'drucker', status: ['DONE'], sort: 'createdAt,desc' });
 
+      await navigiert();
+
       const req = http.expectOne((r) => r.url.endsWith('/tickets'));
       expect(req.request.params.get('page')).toBe('0');
       expect(req.request.params.get('q')).toBe('drucker');
@@ -83,6 +94,7 @@ describe('TicketsPage', () => {
       http.expectOne((r) => r.params.get('page') === '0').flush(seite(0));
       await fixture.whenStable();
       filterKomponente().werteChange.emit({ q: 'drucker', status: [], sort: '' });
+      await navigiert();
       http.expectOne((r) => r.params.get('q') === 'drucker').flush(seite(0));
       await fixture.whenStable();
 
@@ -90,6 +102,7 @@ describe('TicketsPage', () => {
         (b) => b.textContent?.trim() === '2',
       );
       seite2!.click();
+      await navigiert();
 
       const req = http.expectOne((r) => r.params.get('page') === '1');
       expect(req.request.params.get('q')).toBe('drucker');
@@ -102,6 +115,8 @@ describe('TicketsPage', () => {
       await fixture.whenStable();
 
       filterKomponente().werteChange.emit({ q: '', status: ['OPEN', 'IN_PROGRESS', 'DONE'], sort: '' });
+
+      await navigiert();
 
       const req = http.expectOne((r) => r.url.endsWith('/tickets'));
       expect(req.request.params.has('status')).toBe(false);
@@ -125,6 +140,7 @@ describe('TicketsPage', () => {
       http.expectOne((r) => !r.params.has('status')).flush({ content: [], page: 0, size: 20, totalElements: 100 });
       await fixture.whenStable();
       filterKomponente().werteChange.emit({ q: 'drucker', status: ['OPEN', 'IN_PROGRESS'], sort: '' });
+      await navigiert();
     }
 
     it('lädt beide Status einzeln, führt sie zusammen und ersetzt die Seitenleiste durch „Mehr laden“', async () => {
@@ -170,6 +186,8 @@ describe('TicketsPage', () => {
       await fixture.whenStable();
 
       filterKomponente().werteChange.emit({ q: '', status: ['OPEN'], sort: '' });
+
+      await navigiert();
       http.expectOne((r) => r.params.get('status') === 'OPEN' && r.params.get('page') === '0').flush(block('OPEN', ungerade(1), 0, 50));
       await fixture.whenStable();
 
@@ -199,7 +217,10 @@ describe('TicketsPage', () => {
       await ersteSeiteLaden();
 
       klickeSeite('3');
+
+      await navigiert();
       klickeSeite('4');
+      await navigiert();
 
       const alt = http.expectOne((r) => r.params.get('page') === '2');
       const neu = http.expectOne((r) => r.params.get('page') === '3');
@@ -214,12 +235,16 @@ describe('TicketsPage', () => {
       await ersteSeiteLaden();
 
       klickeSeite('4');
+
+      await navigiert();
       http.expectOne((r) => r.params.get('page') === '3').flush(null, { status: 500, statusText: 'Server Error' });
       await fixture.whenStable();
       expect(el().querySelector('.error')?.textContent).toContain('nicht geladen');
       expect(fixture.componentInstance.page()).toBe(0);
 
       klickeSeite('4');
+
+      await navigiert();
       http.expectOne((r) => r.params.get('page') === '3').flush(seite(3));
       await fixture.whenStable();
       expect(el().querySelector('.error')).toBeNull();
@@ -230,8 +255,11 @@ describe('TicketsPage', () => {
       await ersteSeiteLaden();
 
       klickeSeite('5');
+
+      await navigiert();
       // inzwischen gibt es nur noch 60 Tickets = 3 Seiten
       http.expectOne((r) => r.params.get('page') === '4').flush(seite(4, 60));
+      await navigiert();
       http.expectOne((r) => r.params.get('page') === '2').flush(seite(2, 60));
       await fixture.whenStable();
 

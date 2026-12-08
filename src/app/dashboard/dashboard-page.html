@@ -12,27 +12,33 @@
 <!-- Kennzahlen-Reihe -->
 @let z = this.z();
 <section class="kpis" aria-label="Kennzahlen">
-  <div class="kpi">
+  <a class="kpi" routerLink="/" [queryParams]="{ status: 'OPEN' }" title="Offene Tickets anzeigen">
     <span class="kpi-label"><span class="punkt OPEN" aria-hidden="true"></span>Offen</span>
     <span class="kpi-wert" data-kpi="OPEN">{{ zahl(z?.OPEN) }}</span>
-  </div>
-  <div class="kpi">
+  </a>
+  <a class="kpi" routerLink="/" [queryParams]="{ status: 'IN_PROGRESS' }" title="Tickets in Arbeit anzeigen">
     <span class="kpi-label"><span class="punkt IN_PROGRESS" aria-hidden="true"></span>In Arbeit</span>
     <span class="kpi-wert" data-kpi="IN_PROGRESS">{{ zahl(z?.IN_PROGRESS) }}</span>
-  </div>
-  <div class="kpi">
+  </a>
+  <a class="kpi" routerLink="/" [queryParams]="{ status: 'DONE' }" title="Erledigte Tickets anzeigen">
     <span class="kpi-label"><span class="punkt DONE" aria-hidden="true"></span>Erledigt</span>
     <span class="kpi-wert" data-kpi="DONE">{{ zahl(z?.DONE) }}</span>
-  </div>
-  <div class="kpi">
+  </a>
+  <a class="kpi" routerLink="/" title="Alle Tickets anzeigen">
     <span class="kpi-label">Gesamt</span>
     <span class="kpi-wert" data-kpi="gesamt">{{ zahl(z?.gesamt) }}</span>
-  </div>
-  <div class="kpi dringend">
+  </a>
+  <!-- die API filtert nicht nach Priorität: offene Tickets, High zuerst -->
+  <a
+    class="kpi dringend"
+    routerLink="/"
+    [queryParams]="{ status: 'OPEN', sort: 'priority' }"
+    title="Offene Tickets, High zuerst"
+  >
     <span class="kpi-label">Dringend &amp; offen <app-priority-badge [priority]="1" /></span>
     <span class="kpi-wert" data-kpi="dringend">{{ zahl(dringendOffen()) }}</span>
     <span class="kpi-hinweis">Status OPEN, noch niemand dran</span>
-  </div>
+  </a>
 </section>
 
 <div class="raster">

@@ -84,6 +84,17 @@ describe('DashboardPage', () => {
     expect(kpi('gesamt')).toBe('10');
   });
 
+  it('verlinkt jede Kachel auf die passend gefilterte Ticketliste', async () => {
+    await apiBeantworten();
+
+    const ziel = (name: string) => el().querySelector(`[data-kpi="${name}"]`)?.closest('a')?.getAttribute('href');
+    expect(ziel('OPEN')).toBe('/?status=OPEN');
+    expect(ziel('IN_PROGRESS')).toBe('/?status=IN_PROGRESS');
+    expect(ziel('DONE')).toBe('/?status=DONE');
+    expect(ziel('gesamt')).toBe('/');
+    expect(ziel('dringend')).toBe('/?status=OPEN&sort=priority');
+  });
+
   it('zählt dringende offene Tickets (OPEN mit High)', async () => {
     await apiBeantworten();
 

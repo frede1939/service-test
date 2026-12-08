@@ -55,6 +55,24 @@ h2 {
   padding: 1.1rem 1.25rem;
 }
 
+a.kpi {
+  color: inherit;
+}
+
+a.kpi:hover {
+  background: var(--flaeche);
+  text-decoration: none;
+}
+
+a.kpi:hover .kpi-wert {
+  color: var(--blau);
+}
+
+a.kpi:focus-visible {
+  outline: 2px solid var(--blau);
+  outline-offset: -2px;
+}
+
 .kpi + .kpi {
   border-left: 1px solid var(--linie);
 }
@@ -79,6 +97,10 @@ h2 {
 
 .kpi.dringend {
   background: #fdf5f5;
+}
+
+a.kpi.dringend:hover {
+  background: #fbeaea;
 }
 
 .punkt,

@@ -1,15 +1,45 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject, catchError, map, switchMap } from 'rxjs';
 import { TicketList } from '../ticket-list/ticket-list';
 import { Pagination } from '../../shared/pagination/pagination';
 import { Page, Ticket, TicketService, TicketStatus } from '../../services/ticket-service';
-import { LEERER_FILTER, TicketFilter, TicketFilterWerte } from '../ticket-filter/ticket-filter';
+import { LEERER_FILTER, STATUS_REIHENFOLGE, TicketFilter, TicketFilterWerte } from '../ticket-filter/ticket-filter';
 import { MehrErgebnis, MehrereStatusLader } from './mehrere-status-lader';
 
 /** Anzahl Seiten einer API-Antwort; 0, falls die API eine unbrauchbare size liefert. */
 function seitenAnzahl(seite: Page<unknown>): number {
   return seite.size > 0 ? Math.ceil(seite.totalElements / seite.size) : 0;
+}
+
+/**
+ * Filter aus der URL, z. B. /?status=OPEN oder /?q=drucker&status=OPEN,IN_PROGRESS&sort=priority.
+ * Unbekannte Status werden ignoriert.
+ */
+export function filterAusUrl(params: ParamMap): TicketFilterWerte {
+  const status = (params.get('status') ?? '').split(',');
+  return {
+    q: params.get('q') ?? '',
+    status: STATUS_REIHENFOLGE.filter((s) => status.includes(s)),
+    sort: params.get('sort') ?? '',
+  };
+}
+
+/** Seitenindex (ab 0) aus der URL; dort steht die Seite so, wie sie angezeigt wird (ab 1). */
+export function seiteAusUrl(params: ParamMap): number {
+  const seite = Math.floor(Number(params.get('page')));
+  return seite >= 1 ? seite - 1 : 0;
+}
+
+/** Gegenstück zu filterAusUrl/seiteAusUrl. Leere Werte (null) lässt der Router weg. */
+export function urlParameter(werte: TicketFilterWerte, page = 0): Params {
+  return {
+    q: werte.q || null,
+    status: werte.status.join(',') || null,
+    sort: werte.sort || null,
+    page: page > 0 ? page + 1 : null,
+  };
 }
 
 /** Alle drei Status gewählt heisst dasselbe wie keiner: kein Filter. */
@@ -58,7 +88,7 @@ type Ansicht = { art: 'seiten'; seite: Page<Ticket> } | { art: 'mehr'; ergebnis:
           </button>
         }
       } @else {
-        <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+        <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="seiteWaehlen($event)" />
       }
     </section>
   `,
@@ -108,6 +138,8 @@ type Ansicht = { art: 'seiten'; seite: Page<Ticket> } | { art: 'mehr'; ergebnis:
 })
 export class TicketsPage {
   private readonly service = inject(TicketService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   /** Jede Anfrage (Seite, Filter, Mehr laden) läuft hier durch; eine neue bricht die laufende ab. */
   private readonly anfragen = new Subject<() => Observable<Ansicht>>();
   private lader: MehrereStatusLader | null = null;
@@ -158,18 +190,40 @@ export class TicketsPage {
           const letzte = seitenAnzahl(ansicht.seite) - 1;
           if (ansicht.seite.page > letzte && letzte >= 0) {
             // Seite gibt es nicht mehr (z. B. Tickets gelöscht): auf die letzte gültige Seite springen
-            this.load(letzte);
+            this.zurUrl(this.filter(), letzte, { ersetzen: true });
             return;
           }
         }
         this.ansicht.set(ansicht);
       });
 
-    this.load(0);
+    // Die URL ist die einzige Quelle für Filter und Seite: Filter, Seitenleiste,
+    // Dashboard-Kacheln, Zurück-Taste und Neuladen ändern nur sie, geladen wird hier.
+    // Meldet sich sofort mit den aktuellen Parametern, das ist das erste Laden.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => this.ausUrlLaden(params));
+  }
+
+  /** Neue Filter gelten ab Seite 1. Ersetzt den Verlaufseintrag, damit nicht jede Eingabe ein Zurück-Schritt wird. */
+  protected filtern(werte: TicketFilterWerte): void {
+    this.zurUrl(werte, 0, { ersetzen: true });
+  }
+
+  /** Blättern legt einen Verlaufseintrag an: Zurück führt auf die vorige Seite. */
+  protected seiteWaehlen(page: number): void {
+    if (page === seiteAusUrl(this.route.snapshot.queryParamMap)) {
+      // gleiche URL ändert nichts; nach einem Ladefehler soll der Klick aber neu versuchen
+      this.load(page);
+      return;
+    }
+    this.zurUrl(this.filter(), page, { ersetzen: false });
+  }
+
+  private zurUrl(werte: TicketFilterWerte, page: number, { ersetzen }: { ersetzen: boolean }): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: urlParameter(werte, page), replaceUrl: ersetzen });
   }
 
   /** Lädt eine Seite, wenn die API selbst filtern kann (kein oder ein Status). */
-  protected load(page: number): void {
+  private load(page: number): void {
     const { q, sort } = this.filter();
     const [status] = effektiveStatus(this.filter().status);
     this.starten(() => this.service.list({ page, q, sort, status }).pipe(map((seite) => ({ art: 'seiten', seite }) as const)));
@@ -183,8 +237,8 @@ export class TicketsPage {
     }
   }
 
-  /** Neue Filter gelten ab Seite 1 bzw. ab dem ersten Block. */
-  protected filtern(werte: TicketFilterWerte): void {
+  private ausUrlLaden(params: ParamMap): void {
+    const werte = filterAusUrl(params);
     this.filter.set(werte);
     const status = effektiveStatus(werte.status);
     if (status.length >= 2) {
@@ -192,7 +246,7 @@ export class TicketsPage {
       this.mehrLaden();
     } else {
       this.lader = null;
-      this.load(0);
+      this.load(seiteAusUrl(params));
     }
   }
 
