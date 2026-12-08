@@ -45,4 +45,8 @@ export class TicketService {
     }
     return this.http.get<Page<Ticket>>(this.baseUrl, { params });
   }
+
+  byId(id: number): Observable<Ticket> {
+    return this.http.get<Ticket>(`${this.baseUrl}/${id}`);
+  }
 }
