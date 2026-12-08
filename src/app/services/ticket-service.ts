@@ -49,4 +49,8 @@ export class TicketService {
   byId(id: number): Observable<Ticket> {
     return this.http.get<Ticket>(`${this.baseUrl}/${id}`);
   }
+
+  create(dto: CreateTicketDto): Observable<Ticket> {
+    return this.http.post<Ticket>(this.baseUrl, dto);
+  }
 }
