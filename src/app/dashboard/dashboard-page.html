@@ -1,0 +1,160 @@
+<header class="titelzeile">
+  <h1>Dashboard</h1>
+  <button type="button" class="btn btn-sekundaer" (click)="aktualisieren()" [disabled]="zahlen.isLoading()">
+    {{ zahlen.isLoading() ? 'Lade …' : 'Aktualisieren' }}
+  </button>
+</header>
+
+@if (zahlen.error()) {
+  <p class="error" role="alert">Die Kennzahlen konnten nicht geladen werden.</p>
+}
+
+<!-- Kennzahlen-Reihe -->
+@let z = this.z();
+<section class="kpis" aria-label="Kennzahlen">
+  <div class="kpi">
+    <span class="kpi-label"><span class="punkt OPEN" aria-hidden="true"></span>Offen</span>
+    <span class="kpi-wert" data-kpi="OPEN">{{ zahl(z?.OPEN) }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label"><span class="punkt IN_PROGRESS" aria-hidden="true"></span>In Arbeit</span>
+    <span class="kpi-wert" data-kpi="IN_PROGRESS">{{ zahl(z?.IN_PROGRESS) }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label"><span class="punkt DONE" aria-hidden="true"></span>Erledigt</span>
+    <span class="kpi-wert" data-kpi="DONE">{{ zahl(z?.DONE) }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Gesamt</span>
+    <span class="kpi-wert" data-kpi="gesamt">{{ zahl(z?.gesamt) }}</span>
+  </div>
+  <div class="kpi dringend">
+    <span class="kpi-label">Dringend &amp; offen <app-priority-badge [priority]="1" /></span>
+    <span class="kpi-wert" data-kpi="dringend">{{ zahl(dringendOffen()) }}</span>
+    <span class="kpi-hinweis">Status OPEN, noch niemand dran</span>
+  </div>
+</section>
+
+<div class="raster">
+  <!-- Statusverteilung: ein Ganzes in drei Teilen -->
+  <section class="karte">
+    <h2>Statusverteilung</h2>
+    @if (segmente().length) {
+      <div
+        class="segmentbalken"
+        role="img"
+        [attr.aria-label]="segmentBeschreibung()"
+      >
+        @for (s of segmente(); track s.status) {
+          @if (s.anzahl > 0) {
+            <div class="block" [class]="s.status" [style.flex-grow]="s.anzahl" tabindex="0" [attr.aria-label]="s.status + ': ' + zahl(s.anzahl) + ' Tickets, ' + prozent(s.anteil)">
+              @if (s.anteil >= 0.08) {
+                <span class="block-text">{{ prozent(s.anteil) }}</span>
+              }
+              <span class="tip" role="tooltip">{{ s.status }} · {{ zahl(s.anzahl) }} Tickets · {{ prozent(s.anteil) }}</span>
+            </div>
+          }
+        }
+      </div>
+      <ul class="legende">
+        @for (s of segmente(); track s.status) {
+          <li><span class="swatch" [class]="s.status" aria-hidden="true"></span>{{ s.status }}</li>
+        }
+      </ul>
+
+      <div class="meter-block">
+        <div class="meter-kopf">
+          <span>Erledigungsquote</span>
+          <span class="meter-wert">{{ prozent(erledigtQuote()) }}</span>
+        </div>
+        <div
+          class="meter"
+          role="meter"
+          aria-label="Erledigungsquote"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="erledigtProzent()"
+        >
+          <div class="meter-fuellung" [style.width.%]="erledigtQuote() * 100"></div>
+        </div>
+        <p class="hinweis">{{ zahl(z?.DONE) }} von {{ zahl(z?.gesamt) }} Tickets sind erledigt.</p>
+      </div>
+    } @else {
+      <p class="hinweis">Lade …</p>
+    }
+  </section>
+
+  <!-- Unerledigte Tickets nach Priorität: gestapelt nach Status -->
+  <section class="karte">
+    <h2>Unerledigt nach Priorität</h2>
+    @if (prioZeilen().length) {
+      <ul class="legende">
+        <li><span class="swatch OPEN" aria-hidden="true"></span>OPEN</li>
+        <li><span class="swatch IN_PROGRESS" aria-hidden="true"></span>IN_PROGRESS</li>
+      </ul>
+      <div class="balkenliste">
+        @for (zeile of prioZeilen(); track zeile.label) {
+          <div
+            class="balkenzeile"
+            tabindex="0"
+            [attr.aria-label]="zeile.label + ': ' + zahl(zeile.summe) + ' unerledigt, davon ' + zahl(zeile.open) + ' OPEN und ' + zahl(zeile.inProgress) + ' IN_PROGRESS'"
+          >
+            <span class="balken-name">{{ zeile.label }}</span>
+            <div class="balken-spur">
+              <div class="balken" [style.width.%]="(zeile.summe / prioMax()) * 100">
+                @if (zeile.open > 0) {
+                  <div class="teil OPEN" [style.flex-grow]="zeile.open"></div>
+                }
+                @if (zeile.inProgress > 0) {
+                  <div class="teil IN_PROGRESS" [style.flex-grow]="zeile.inProgress"></div>
+                }
+              </div>
+              <span class="balken-wert">{{ zahl(zeile.summe) }}</span>
+            </div>
+            <span class="tip" role="tooltip">
+              {{ zeile.label }} · {{ zahl(zeile.open) }} OPEN · {{ zahl(zeile.inProgress) }} IN_PROGRESS
+            </span>
+          </div>
+        }
+      </div>
+      <p class="hinweis">Gezählt per Binärsuche in der nach Priorität sortierten Liste, da die API nicht nach Priorität filtert.</p>
+    } @else if (prioritaeten.error()) {
+      <p class="error" role="alert">Die Prioritäten konnten nicht berechnet werden.</p>
+    } @else {
+      <p class="hinweis">Wird berechnet …</p>
+    }
+  </section>
+
+  <!-- Listen -->
+  <section class="karte">
+    <h2>Wartet am längsten</h2>
+    <p class="untertitel">Älteste Tickets mit Status OPEN</p>
+    <ol class="ticketliste">
+      @for (t of aeltesteListe(); track t.id) {
+        <li>
+          <a [routerLink]="['/tickets', t.id]">{{ t.title }}</a>
+          <span class="meta">#{{ t.id }} · seit {{ t.createdAt | date: 'dd.MM.yyyy' }}</span>
+          <app-priority-badge [priority]="t.priority" />
+        </li>
+      } @empty {
+        <li class="hinweis">{{ aeltesteOffene.isLoading() ? 'Lade …' : aeltesteOffene.error() ? 'Konnte nicht geladen werden.' : 'Keine offenen Tickets.' }}</li>
+      }
+    </ol>
+  </section>
+
+  <section class="karte">
+    <h2>Zuletzt erstellt</h2>
+    <p class="untertitel">Die fünf neuesten Tickets</p>
+    <ol class="ticketliste">
+      @for (t of neuesteListe(); track t.id) {
+        <li>
+          <a [routerLink]="['/tickets', t.id]">{{ t.title }}</a>
+          <span class="meta">#{{ t.id }} · {{ t.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+          <app-status-badge [status]="t.status" />
+        </li>
+      } @empty {
+        <li class="hinweis">{{ neueste.isLoading() ? 'Lade …' : neueste.error() ? 'Konnte nicht geladen werden.' : 'Keine Tickets.' }}</li>
+      }
+    </ol>
+  </section>
+</div>

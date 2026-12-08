@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject, catchError, map, switchMap } from 'rxjs';
-import { RouterLink } from '@angular/router';
 import { TicketList } from '../ticket-list/ticket-list';
 import { Pagination } from '../../shared/pagination/pagination';
 import { Page, Ticket, TicketService, TicketStatus } from '../../services/ticket-service';
@@ -28,88 +27,82 @@ type Ansicht = { art: 'seiten'; seite: Page<Ticket> } | { art: 'mehr'; ergebnis:
 /** Schlaue Komponente: holt die Daten und reicht sie an die dummen Komponenten weiter. */
 @Component({
   selector: 'app-tickets-page',
-  imports: [TicketList, Pagination, RouterLink, TicketFilter],
+  imports: [TicketList, Pagination, TicketFilter],
   template: `
-    <div class="toolbar">
-      <app-ticket-filter class="filter" [werte]="filter()" (werteChange)="filtern($event)" />
-      <a routerLink="/tickets/neu" class="new">+ Neues Ticket</a>
-    </div>
-    @if (fehler()) {
-      <p class="error" role="alert">Die Tickets konnten nicht geladen werden.</p>
-    }
-    <app-ticket-list [tickets]="tickets()" />
-    @if (ansicht()?.art === 'mehr') {
-      @if (mehrMoeglich()) {
-        <button type="button" class="mehr" (click)="mehrLaden()" [disabled]="laedt()">
-          {{ laedt() ? 'Lade …' : 'Mehr laden' }}
-        </button>
-      }
-    } @else {
-      <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
-    }
-    @if (ansicht(); as a) {
-      <p class="summary">
-        @if (a.art === 'mehr') {
-          {{ tickets().length }} von {{ total() }} Tickets
-        } @else {
-          {{ total() }} Tickets
+    <aside class="seitenspalte">
+      <app-ticket-filter [werte]="filter()" (werteChange)="filtern($event)" />
+    </aside>
+
+    <section class="hauptspalte">
+      <header class="titelzeile">
+        <h1>Tickets</h1>
+        @if (ansicht(); as a) {
+          <p class="summary">
+            @if (a.art === 'mehr') {
+              {{ tickets().length }} von {{ total() }} Tickets
+            } @else {
+              {{ total() }} Tickets
+            }
+          </p>
         }
-      </p>
-    }
+      </header>
+
+      @if (fehler()) {
+        <p class="error" role="alert">Die Tickets konnten nicht geladen werden.</p>
+      }
+      <app-ticket-list [tickets]="tickets()" />
+      @if (ansicht()?.art === 'mehr') {
+        @if (mehrMoeglich()) {
+          <button type="button" class="btn btn-sekundaer mehr" (click)="mehrLaden()" [disabled]="laedt()">
+            {{ laedt() ? 'Lade …' : 'Mehr laden' }}
+          </button>
+        }
+      } @else {
+        <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+      }
+    </section>
   `,
   styles: `
     :host {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      :host {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+    }
+    .hauptspalte {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      max-width: 960px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      gap: 1.25rem;
     }
-    .toolbar {
+    .titelzeile {
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 0.5rem 1rem;
+      align-items: baseline;
+      gap: 0.75rem;
     }
-    .filter {
-      flex: 1 1 32rem;
-    }
-    .new {
-      white-space: nowrap;
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
-      background: #2563eb;
-      color: #fff;
-      text-decoration: none;
-    }
-    .new:hover {
-      background: #1d4ed8;
-    }
-    .mehr {
-      align-self: center;
-      padding: 0.5rem 1.5rem;
-      border: 1px solid #d4d4d4;
-      border-radius: 6px;
-      background: #fff;
-      font: inherit;
-      cursor: pointer;
-    }
-    .mehr:hover:not(:disabled) {
-      background: #f3f4f6;
-    }
-    .mehr:disabled {
-      opacity: 0.6;
-      cursor: default;
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
     }
     .summary {
       margin: 0;
-      text-align: center;
-      color: #666;
+      color: var(--text-gedaempft);
+    }
+    .mehr {
+      align-self: center;
+      min-width: 12rem;
     }
     .error {
       margin: 0;
-      color: #b91c1c;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--rot);
+      background: #fdf1f1;
+      color: var(--rot);
     }
   `,
 })

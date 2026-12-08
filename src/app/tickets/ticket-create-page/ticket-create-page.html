@@ -1,11 +1,11 @@
-<a routerLink="/" class="back">‹ Zurück zur Übersicht</a>
+<a routerLink="/" class="back">← Zurück zur Übersicht</a>
 
 <h2>Neues Ticket</h2>
 
 <form [formGroup]="form" (ngSubmit)="speichern()" novalidate>
   <label>
     <span>Titel *</span>
-    <input formControlName="title" maxlength="120" autocomplete="off" />
+    <input class="feld" formControlName="title" maxlength="120" autocomplete="off" />
     @if (fehlerText('title'); as f) {
       <small class="field-error">{{ f }}</small>
     }
@@ -13,7 +13,7 @@
 
   <label>
     <span>Beschreibung</span>
-    <textarea formControlName="description" rows="5" maxlength="2000"></textarea>
+    <textarea class="feld" formControlName="description" rows="5" maxlength="2000"></textarea>
     @if (fehlerText('description'); as f) {
       <small class="field-error">{{ f }}</small>
     }
@@ -22,7 +22,7 @@
   <div class="row">
     <label>
       <span>Priorität</span>
-      <select formControlName="priority">
+      <select class="feld" formControlName="priority">
         @for (p of prioritaeten; track p.wert) {
           <option [ngValue]="p.wert">{{ p.label }}</option>
         }
@@ -34,7 +34,7 @@
 
     <label>
       <span>Status</span>
-      <select formControlName="status">
+      <select class="feld" formControlName="status">
         @for (s of status; track s) {
           <option [ngValue]="s">{{ s }}</option>
         }
@@ -47,7 +47,7 @@
 
   <label>
     <span>Zuständig</span>
-    <input formControlName="assignee" placeholder="z. B. a.roth" autocomplete="off" />
+    <input class="feld" formControlName="assignee" placeholder="z. B. a.roth" autocomplete="off" />
     @if (fehlerText('assignee'); as f) {
       <small class="field-error">{{ f }}</small>
     }
@@ -55,7 +55,7 @@
 
   <label>
     <span>Labels</span>
-    <input formControlName="labels" placeholder="mit Komma trennen, z. B. hardware, etage-2" autocomplete="off" />
+    <input class="feld" formControlName="labels" placeholder="mit Komma trennen, z. B. hardware, etage-2" autocomplete="off" />
     @if (fehlerText('labels'); as f) {
       <small class="field-error">{{ f }}</small>
     }
@@ -66,7 +66,7 @@
   }
 
   <div class="actions">
-    <button type="submit" [disabled]="speichert()">{{ speichert() ? 'Speichere …' : 'Ticket erstellen' }}</button>
-    <a routerLink="/">Abbrechen</a>
+    <button type="submit" class="btn" [disabled]="speichert()">{{ speichert() ? 'Speichere …' : 'Ticket erstellen' }}</button>
+    <a routerLink="/" class="btn btn-sekundaer">Abbrechen</a>
   </div>
 </form>

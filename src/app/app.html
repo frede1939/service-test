@@ -1,5 +1,26 @@
-<header class="app-header">
-  <h1>{{ title() }}</h1>
+<header class="kopf">
+  <div class="kopf-inhalt">
+    <a routerLink="/" class="marke" aria-label="{{ name }} – zur Übersicht">
+      <!-- eigenes Zeichen: ein Ticket mit Abriss-Kerben -->
+      <svg class="zeichen" viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          d="M4 8a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8z"
+          fill="currentColor"
+        />
+        <path d="M20 9v14" stroke="#fff" stroke-width="2" stroke-dasharray="2 2" />
+      </svg>
+      <span class="marke-text">{{ name }}</span>
+    </a>
+
+    <nav class="navigation" aria-label="Hauptnavigation">
+      <a routerLink="/" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }" class="navlink">Tickets</a>
+      <a routerLink="/dashboard" routerLinkActive="aktiv" class="navlink">Dashboard</a>
+    </nav>
+
+    <a routerLink="/tickets/neu" class="btn">+ Neues Ticket</a>
+  </div>
 </header>
 
-<router-outlet />
+<main class="inhalt">
+  <router-outlet />
+</main>

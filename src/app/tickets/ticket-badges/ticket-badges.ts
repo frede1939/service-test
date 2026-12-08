@@ -8,13 +8,18 @@ const PRIORITAETEN: Record<TicketPriority, { label: string; css: string }> = {
   3: { label: 'Low', css: 'low' },
 };
 
+// Kleine, kantige Kennzeichen mit dünnem Rahmen
 const BADGE_STYLES = `
   :host {
     display: inline-block;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    background: #eee;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid #c4c4c4;
+    border-radius: var(--radius, 2px);
+    background: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
     white-space: nowrap;
   }
 `;
@@ -26,9 +31,9 @@ const BADGE_STYLES = `
   styles: [
     BADGE_STYLES,
     `
-      :host(.OPEN) { background: #dbeafe; }
-      :host(.IN_PROGRESS) { background: #fef3c7; }
-      :host(.DONE) { background: #dcfce7; }
+      :host(.OPEN) { border-color: #3b82c4; color: #1f5f99; background: #eef5fb; }
+      :host(.IN_PROGRESS) { border-color: #e0a100; color: #8a5a00; background: #fff8e6; }
+      :host(.DONE) { border-color: #2f9e5a; color: #1d6b3b; background: #effaf3; }
     `,
   ],
 })
@@ -43,10 +48,10 @@ export class StatusBadge {
   styles: [
     BADGE_STYLES,
     `
-      :host { font-weight: 600; }
-      :host(.high) { background: #fee2e2; color: #991b1b; }
-      :host(.middle) { background: #ffedd5; color: #9a3412; }
-      :host(.low) { background: #f1f5f9; color: #475569; }
+      :host { font-weight: 700; }
+      :host(.high) { border-color: var(--rot, #c0262d); background: var(--rot, #c0262d); color: #fff; }
+      :host(.middle) { border-color: #e07a00; color: #a35400; background: #fff4e8; }
+      :host(.low) { border-color: #c4c4c4; color: #5c5c5c; background: #fff; }
     `,
   ],
 })

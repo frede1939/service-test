@@ -1,0 +1,335 @@
+:host {
+  /* Statusfarben wie bei den Kennzeichen (geprüft: CVD-Abstand und Normalsicht bestanden) */
+  --s-open: #3b82c4;
+  --s-progress: #e0a100;
+  --s-done: #2f9e5a;
+  --spur: #eef2f6;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.titelzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--rot);
+  background: #fdf1f1;
+  color: var(--rot);
+}
+
+.hinweis,
+.untertitel {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-gedaempft);
+}
+
+/* ---------- Kennzahlen-Reihe ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  border-top: 1px solid var(--linie);
+  border-bottom: 1px solid var(--linie);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.kpi + .kpi {
+  border-left: 1px solid var(--linie);
+}
+
+.kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-gedaempft);
+}
+
+.kpi-wert {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.kpi-hinweis {
+  font-size: 0.8rem;
+  color: var(--text-gedaempft);
+}
+
+.kpi.dringend {
+  background: #fdf5f5;
+}
+
+.punkt,
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.swatch {
+  border-radius: 2px;
+}
+
+.OPEN {
+  --farbe: var(--s-open);
+}
+
+.IN_PROGRESS {
+  --farbe: var(--s-progress);
+}
+
+.DONE {
+  --farbe: var(--s-done);
+}
+
+.punkt,
+.swatch,
+.block,
+.teil {
+  background: var(--farbe);
+}
+
+/* ---------- Karten-Raster ---------- */
+.raster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .raster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.karte {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---------- Segmentbalken (ein Ganzes, 28 px hoch, 2 px Lücken) ---------- */
+.segmentbalken {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 2px;
+  padding-left: 0.5rem;
+  border-radius: 4px;
+  outline-offset: 2px;
+}
+
+.block-text {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* auf dem hellen Gelb ist Weiss zu schwach: dort fast schwarz */
+.block.IN_PROGRESS .block-text {
+  color: #1a1a1a;
+}
+
+/* ---------- Meter ---------- */
+.meter-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linie);
+}
+
+.meter-kopf {
+  display: flex;
+  justify-content: space-between;
+}
+
+.meter-wert {
+  font-weight: 700;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--spur);
+  overflow: hidden;
+}
+
+.meter-fuellung {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--s-done);
+}
+
+/* ---------- Gestapelte Balken (max. 24 px, Ende abgerundet, Basis eckig) ---------- */
+.balkenliste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.balkenzeile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  outline-offset: 4px;
+}
+
+.balken-name {
+  font-weight: 500;
+}
+
+.balken-spur {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.balken {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  min-width: 2px;
+}
+
+.teil {
+  min-width: 2px;
+}
+
+.teil:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.balken-wert {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Tooltip (Hover und Tastaturfokus) ---------- */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius);
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 400;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.block:hover .tip,
+.block:focus-visible .tip,
+.balkenzeile:hover .tip,
+.balkenzeile:focus-visible .tip {
+  opacity: 1;
+}
+
+/* ---------- Ticketlisten ---------- */
+.ticketliste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticketliste li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'titel badge'
+    'meta badge';
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.ticketliste li:first-child {
+  border-top: 1px solid var(--linie);
+}
+
+.ticketliste a {
+  grid-area: titel;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticketliste a:hover {
+  color: var(--blau);
+}
+
+.ticketliste .meta {
+  grid-area: meta;
+  font-size: 0.8rem;
+  color: var(--text-gedaempft);
+}
+
+.ticketliste app-priority-badge,
+.ticketliste app-status-badge {
+  grid-area: badge;
+}
+
+.ticketliste li.hinweis {
+  display: block;
+}

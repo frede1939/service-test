@@ -7,38 +7,42 @@ nav {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 
 button {
-  min-width: 2.25rem;
-  height: 2.25rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
   padding: 0 0.5rem;
-  border: 1px solid #d4d4d4;
-  border-radius: 6px;
+  border: 1px solid #c4c4c4;
+  border-radius: var(--radius);
   background: #fff;
+  color: var(--blau);
   font: inherit;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
 button:hover:not(:disabled):not(.active) {
-  background: #f3f4f6;
+  border-color: var(--blau);
+  background: var(--blau-hell);
 }
 
 button:disabled {
-  opacity: 0.4;
+  color: #b0b0b0;
   cursor: default;
 }
 
 button.active {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--blau);
+  border-color: var(--blau);
   color: #fff;
+  font-weight: 500;
   cursor: default;
 }
 
 .gap {
   min-width: 1.5rem;
   text-align: center;
-  color: #666;
+  color: var(--text-gedaempft);
 }

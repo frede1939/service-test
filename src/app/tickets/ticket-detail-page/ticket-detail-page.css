@@ -2,92 +2,117 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 960px;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
-.back {
-  color: #2563eb;
-  text-decoration: none;
-}
-
-.back:hover {
-  text-decoration: underline;
 }
 
 article {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 3rem;
+  align-items: start;
 }
 
-header {
+@media (max-width: 800px) {
+  article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+.haupt {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .id {
-  color: #666;
-  font-size: 1.1rem;
+  margin: 0;
+  color: var(--text-gedaempft);
 }
 
+/* grosser Titel, normal gewichtet */
 h2 {
-  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 .badges {
   display: flex;
+  gap: 0.4rem;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linie);
 }
 
 .description p {
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+/* Angaben als Liste mit Trennlinien, wie eine Seitennavigation */
+.angaben {
+  padding-left: 2rem;
+  border-left: 1px solid var(--linie);
+}
+
+@media (max-width: 800px) {
+  .angaben {
+    padding-left: 0;
+    border-left: none;
+  }
 }
 
 dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.6rem 2rem;
-  margin: 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid #e5e5e5;
+  margin: 0.75rem 0 0;
+}
+
+dl > div {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--linie);
 }
 
 dt {
-  color: #666;
+  font-size: 0.8rem;
+  color: var(--text-gedaempft);
 }
 
 dd {
-  margin: 0;
+  margin: 0.15rem 0 0;
 }
 
-dd a {
-  color: #2563eb;
-}
-
-dd:has(.label) {
+.labels {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+  margin-top: 0.35rem;
 }
 
 .label {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid #d4d4d4;
-  border-radius: 6px;
-  font-size: 0.85rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid #c4c4c4;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
 }
 
 .muted {
-  color: #666;
+  color: var(--text-gedaempft);
 }
 
 .error {
   margin: 0;
-  color: #b91c1c;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--rot);
+  background: #fdf1f1;
+  color: var(--rot);
 }

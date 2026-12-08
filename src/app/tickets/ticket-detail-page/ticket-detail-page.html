@@ -1,53 +1,64 @@
-<a routerLink="/" class="back">‹ Zurück zur Übersicht</a>
+<a routerLink="/" class="back">← Zurück zur Übersicht</a>
 
 @if (ticket.hasValue()) {
   @let t = ticket.value();
   <article>
-    <header>
-      <span class="id">#{{ t.id }}</span>
+    <div class="haupt">
+      <p class="id">Ticket #{{ t.id }}</p>
       <h2>{{ t.title }}</h2>
       <div class="badges">
         <app-status-badge [status]="t.status" />
         <app-priority-badge [priority]="t.priority" />
       </div>
-    </header>
 
-    <section class="description">
-      @if (t.description) {
-        <p>{{ t.description }}</p>
-      } @else {
-        <p class="muted">Keine Beschreibung.</p>
-      }
-    </section>
-
-    <dl>
-      <dt>Zuständig</dt>
-      <dd>{{ t.assignee ?? 'Niemand zugewiesen' }}</dd>
-
-      <dt>Gemeldet von</dt>
-      <dd>
-        @if (t.reporter; as r) {
-          {{ r.name }} · <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+      <section class="description">
+        <h3>Beschreibung</h3>
+        @if (t.description) {
+          <p>{{ t.description }}</p>
         } @else {
-          <span class="muted">unbekannt</span>
+          <p class="muted">Keine Beschreibung.</p>
         }
-      </dd>
+      </section>
+    </div>
 
-      <dt>Erstellt</dt>
-      <dd>{{ t.createdAt | date: 'dd.MM.yyyy HH:mm' }}</dd>
-
-      <dt>Labels</dt>
-      <dd>
-        @for (label of t.labels; track label) {
-          <span class="label">{{ label }}</span>
-        } @empty {
-          <span class="muted">keine</span>
-        }
-      </dd>
-
-      <dt>Version</dt>
-      <dd>{{ t.version }}</dd>
-    </dl>
+    <aside class="angaben">
+      <h3>Angaben</h3>
+      <dl>
+        <div>
+          <dt>Zuständig</dt>
+          <dd>{{ t.assignee ?? 'Niemand zugewiesen' }}</dd>
+        </div>
+        <div>
+          <dt>Gemeldet von</dt>
+          <dd>
+            @if (t.reporter; as r) {
+              {{ r.name }}<br />
+              <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+            } @else {
+              <span class="muted">unbekannt</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Erstellt</dt>
+          <dd>{{ t.createdAt | date: 'dd.MM.yyyy HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt>Labels</dt>
+          <dd class="labels">
+            @for (label of t.labels; track label) {
+              <span class="label">{{ label }}</span>
+            } @empty {
+              <span class="muted">keine</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>{{ t.version }}</dd>
+        </div>
+      </dl>
+    </aside>
   </article>
 } @else if (nichtGefunden()) {
   <p class="error" role="alert">Ticket #{{ id() }} gibt es nicht.</p>

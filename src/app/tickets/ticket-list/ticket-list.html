@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-      <th>#</th>
+      <th class="nr">Nr.</th>
       <th>Titel</th>
       <th>Status</th>
       <th>Priorität</th>
@@ -12,16 +12,16 @@
   <tbody>
     @for (ticket of tickets(); track ticket.id) {
       <tr>
-        <td>{{ ticket.id }}</td>
-        <td>
-          <a [routerLink]="['/tickets', ticket.id]"><strong>{{ ticket.title }}</strong></a>
+        <td class="nr">{{ ticket.id }}</td>
+        <td class="titel">
+          <a [routerLink]="['/tickets', ticket.id]">{{ ticket.title }}</a>
           @if (ticket.description) {
-            <br /><small>{{ ticket.description }}</small>
+            <small>{{ ticket.description }}</small>
           }
         </td>
         <td><app-status-badge [status]="ticket.status" /></td>
         <td><app-priority-badge [priority]="ticket.priority" /></td>
-        <td>{{ ticket.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+        <td class="datum">{{ ticket.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
         <td>{{ ticket.assignee ?? '–' }}</td>
       </tr>
     } @empty {

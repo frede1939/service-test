@@ -1,4 +1,119 @@
-/* You can add global styles to this file, and also import other style files */
+/* Schrift lokal aus @fontsource/roboto (keine Anfragen an Google) */
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/roboto/700.css';
+
+/* Gemeinsame Gestaltung: hell, flach, ein dunkelblauer Akzent, kaum Rundungen */
+:root {
+  --blau: #00559f;
+  --blau-dunkel: #003f77;
+  --blau-hell: #e8f0f8;
+  --text: #000;
+  --text-gedaempft: #5c5c5c;
+  --linie: #e0e0e0;
+  --flaeche: #f5f5f5;
+  --rot: #c0262d;
+  --radius: 2px;
+  --inhalt-breite: 1280px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  background: #fff;
+}
+
+a {
+  color: var(--blau);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+/* Knöpfe, die überall gleich aussehen sollen */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--blau);
+  border-radius: var(--radius);
+  background: var(--blau);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--blau-dunkel);
+  border-color: var(--blau-dunkel);
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-sekundaer {
+  background: #fff;
+  color: var(--blau);
+}
+
+.btn-sekundaer:hover:not(:disabled) {
+  background: var(--blau-hell);
+  border-color: var(--blau);
+}
+
+/* Eingabefelder */
+.feld {
+  width: 100%;
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid #c4c4c4;
+  border-radius: var(--radius);
+  background: #fff;
+  font: inherit;
+  color: var(--text);
+}
+
+textarea.feld {
+  height: auto;
+  padding: 0.6rem 0.75rem;
+  resize: vertical;
+}
+
+.feld:focus {
+  outline: none;
+  border-color: var(--blau);
+  box-shadow: 0 0 0 1px var(--blau);
+}
+
+.feld::placeholder {
+  color: #8a8a8a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blau);
+  outline-offset: 2px;
 }

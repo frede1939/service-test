@@ -7,6 +7,11 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    // Live-Zahlen: nicht beim Build vorrendern
+    path: 'dashboard',
+    renderMode: RenderMode.Client
+  },
+  {
     // Detailseiten: unendlich viele ids, daher nicht vorrendern, sondern im Browser laden
     path: 'tickets/:id',
     renderMode: RenderMode.Client

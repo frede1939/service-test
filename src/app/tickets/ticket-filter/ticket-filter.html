@@ -1,37 +1,52 @@
 <div class="filter" role="search">
-  <input
-    #suchfeld
-    type="search"
-    class="suche"
-    placeholder="Suchen …"
-    title="Sucht in Titel und Beschreibung"
-    aria-label="Tickets in Titel und Beschreibung durchsuchen"
-    [value]="werte().q"
-    (input)="getippt()"
-    (keydown.enter)="sucheUebernehmen()"
-  />
+  <div class="suchfeld">
+    <svg class="lupe" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <input
+      #suchfeld
+      type="search"
+      class="feld suche"
+      placeholder="Wonach suchst du?"
+      title="Sucht in Titel und Beschreibung"
+      aria-label="Tickets in Titel und Beschreibung durchsuchen"
+      [value]="werte().q"
+      (input)="getippt()"
+      (keydown.enter)="sucheUebernehmen()"
+    />
+  </div>
 
-  <fieldset class="status" aria-label="Nach Status filtern">
-    @for (s of statusOptionen; track s) {
-      <label class="chip" [class]="s" [class.an]="werte().status.includes(s)">
-        <input
-          type="checkbox"
-          [value]="s"
-          [checked]="werte().status.includes(s)"
-          (change)="statusUmschalten(s, $any($event.target).checked)"
-        />
-        {{ s }}
-      </label>
-    }
+  <fieldset class="abschnitt">
+    <legend>Status</legend>
+    <ul class="liste">
+      @for (s of statusOptionen; track s) {
+        <li>
+          <label class="eintrag" [class.an]="werte().status.includes(s)">
+            <input
+              type="checkbox"
+              [value]="s"
+              [checked]="werte().status.includes(s)"
+              (change)="statusUmschalten(s, $any($event.target).checked)"
+            />
+            <span class="punkt" [class]="s" aria-hidden="true"></span>
+            {{ s }}
+          </label>
+        </li>
+      }
+    </ul>
   </fieldset>
 
-  <select aria-label="Sortierung" (change)="sortGewaehlt($any($event.target).value)">
-    @for (o of sortOptionen; track o.wert) {
-      <option [value]="o.wert" [selected]="werte().sort === o.wert">{{ o.label }}</option>
-    }
-  </select>
+  <div class="abschnitt">
+    <label class="legende" for="sortierung">Sortierung</label>
+    <select id="sortierung" class="feld" (change)="sortGewaehlt($any($event.target).value)">
+      @for (o of sortOptionen; track o.wert) {
+        <option [value]="o.wert" [selected]="werte().sort === o.wert">{{ o.label }}</option>
+      }
+    </select>
+  </div>
 
   @if (aktiv()) {
-    <button type="button" class="reset" (click)="zuruecksetzen()">Zurücksetzen</button>
+    <button type="button" class="reset" (click)="zuruecksetzen()">Filter zurücksetzen</button>
   }
 </div>

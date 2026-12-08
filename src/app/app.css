@@ -1,5 +1,72 @@
-.app-header {
-  max-width: 960px;
-  margin: 2rem auto 0;
-  padding: 0 1rem;
+.kopf {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+}
+
+.kopf-inhalt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  max-width: var(--inhalt-breite);
+  height: 72px;
+  margin: 0 auto;
+  padding: 0 1.75rem;
+}
+
+.marke {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--blau);
+}
+
+.marke:hover {
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  align-self: stretch;
+  gap: 1.75rem;
+  margin-right: auto;
+  margin-left: 1.5rem;
+}
+
+.navlink {
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.navlink:hover {
+  color: var(--blau);
+  text-decoration: none;
+}
+
+.navlink.aktiv {
+  border-bottom-color: var(--blau);
+  color: var(--blau);
+}
+
+.zeichen {
+  width: 32px;
+  height: 32px;
+}
+
+.marke-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.inhalt {
+  max-width: var(--inhalt-breite);
+  margin: 0 auto;
+  padding: 2rem 1.75rem 3rem;
 }
