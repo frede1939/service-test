@@ -16,4 +16,17 @@ describe('TicketService', () => {
   });
 
   afterEach(() => http.verify()); // kein ungeprüfter Request darf übrig bleiben
+
+  it('ruft GET /tickets mit page=0&size=20 als Default auf', () => {
+    service.list().subscribe();
+
+    const req = http.expectOne(
+      (r) =>
+        r.url.endsWith('/tickets') &&
+        r.params.get('page') === '0' &&
+        r.params.get('size') === '20',
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
+  });
 });
