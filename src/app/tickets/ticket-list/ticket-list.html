@@ -14,13 +14,13 @@
       <tr>
         <td>{{ ticket.id }}</td>
         <td>
-          <strong>{{ ticket.title }}</strong>
+          <a [routerLink]="['/tickets', ticket.id]"><strong>{{ ticket.title }}</strong></a>
           @if (ticket.description) {
             <br /><small>{{ ticket.description }}</small>
           }
         </td>
-        <td><span class="status" [class]="ticket.status">{{ ticket.status }}</span></td>
-        <td>{{ ticket.priority }}</td>
+        <td><app-status-badge [status]="ticket.status" /></td>
+        <td><app-priority-badge [priority]="ticket.priority" /></td>
         <td>{{ ticket.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
         <td>{{ ticket.assignee ?? '–' }}</td>
       </tr>

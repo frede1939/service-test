@@ -24,23 +24,14 @@ small {
   color: #666;
 }
 
-.status {
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  background: #eee;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.status.OPEN {
-  background: #dbeafe;
-}
-
-.status.IN_PROGRESS {
-  background: #fef3c7;
-}
-
-.status.DONE {
-  background: #dcfce7;
+a:hover {
+  color: #2563eb;
+  text-decoration: underline;
 }
 
 .empty {

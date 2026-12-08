@@ -1,0 +1,93 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.back {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.id {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+h2 {
+  margin: 0;
+}
+
+.badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.description p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 2rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e5e5;
+}
+
+dt {
+  color: #666;
+}
+
+dd {
+  margin: 0;
+}
+
+dd a {
+  color: #2563eb;
+}
+
+dd:has(.label) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.label {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.muted {
+  color: #666;
+}
+
+.error {
+  margin: 0;
+  color: #b91c1c;
+}

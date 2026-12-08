@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { TicketList } from '../ticket-list/ticket-list';
 import { Pagination } from '../../shared/pagination/pagination';
 import { Page, Ticket, TicketService } from '../../services/ticket-service';
@@ -13,8 +14,11 @@ function seitenAnzahl(seite: Page<unknown>): number {
 /** Schlaue Komponente: holt die Daten und reicht sie an die dummen Komponenten weiter. */
 @Component({
   selector: 'app-tickets-page',
-  imports: [TicketList, Pagination],
+  imports: [TicketList, Pagination, RouterLink],
   template: `
+    <div class="toolbar">
+      <a routerLink="/tickets/neu" class="new">+ Neues Ticket</a>
+    </div>
     @if (fehler()) {
       <p class="error" role="alert">Die Tickets konnten nicht geladen werden.</p>
     }
@@ -32,6 +36,20 @@ function seitenAnzahl(seite: Page<unknown>): number {
       max-width: 960px;
       margin: 2rem auto;
       padding: 0 1rem;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .new {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+    }
+    .new:hover {
+      background: #1d4ed8;
     }
     .summary {
       margin: 0;

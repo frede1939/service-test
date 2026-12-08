@@ -1,0 +1,72 @@
+<a routerLink="/" class="back">‹ Zurück zur Übersicht</a>
+
+<h2>Neues Ticket</h2>
+
+<form [formGroup]="form" (ngSubmit)="speichern()" novalidate>
+  <label>
+    <span>Titel *</span>
+    <input formControlName="title" maxlength="120" autocomplete="off" />
+    @if (fehlerText('title'); as f) {
+      <small class="field-error">{{ f }}</small>
+    }
+  </label>
+
+  <label>
+    <span>Beschreibung</span>
+    <textarea formControlName="description" rows="5" maxlength="2000"></textarea>
+    @if (fehlerText('description'); as f) {
+      <small class="field-error">{{ f }}</small>
+    }
+  </label>
+
+  <div class="row">
+    <label>
+      <span>Priorität</span>
+      <select formControlName="priority">
+        @for (p of prioritaeten; track p.wert) {
+          <option [ngValue]="p.wert">{{ p.label }}</option>
+        }
+      </select>
+      @if (fehlerText('priority'); as f) {
+        <small class="field-error">{{ f }}</small>
+      }
+    </label>
+
+    <label>
+      <span>Status</span>
+      <select formControlName="status">
+        @for (s of status; track s) {
+          <option [ngValue]="s">{{ s }}</option>
+        }
+      </select>
+      @if (fehlerText('status'); as f) {
+        <small class="field-error">{{ f }}</small>
+      }
+    </label>
+  </div>
+
+  <label>
+    <span>Zuständig</span>
+    <input formControlName="assignee" placeholder="z. B. a.roth" autocomplete="off" />
+    @if (fehlerText('assignee'); as f) {
+      <small class="field-error">{{ f }}</small>
+    }
+  </label>
+
+  <label>
+    <span>Labels</span>
+    <input formControlName="labels" placeholder="mit Komma trennen, z. B. hardware, etage-2" autocomplete="off" />
+    @if (fehlerText('labels'); as f) {
+      <small class="field-error">{{ f }}</small>
+    }
+  </label>
+
+  @if (fehler(); as f) {
+    <p class="error" role="alert">{{ f }}</p>
+  }
+
+  <div class="actions">
+    <button type="submit" [disabled]="speichert()">{{ speichert() ? 'Speichere …' : 'Ticket erstellen' }}</button>
+    <a routerLink="/">Abbrechen</a>
+  </div>
+</form>

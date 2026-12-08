@@ -24,7 +24,16 @@ export interface Reporter {
   email: string;
 }
 
-export type CreateTicketDto = Pick<Ticket, 'title' | 'description' | 'priority' | 'status'>;
+/** Eingabe für POST /tickets: laut API ist nur title Pflicht. */
+export type CreateTicketDto = Pick<Ticket, 'title'> &
+  Partial<Pick<Ticket, 'description' | 'priority' | 'status' | 'assignee'>> & { labels?: string[] };
+
+/** Fehlerantwort der API, z. B. bei 422: pro Feld ein Eintrag in errors. */
+export interface ApiFehler {
+  status: number;
+  message: string;
+  errors?: { field: string; code: string; message: string }[];
+}
 
 export interface Page<T> {
   content: T[];

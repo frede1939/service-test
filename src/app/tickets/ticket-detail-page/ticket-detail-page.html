@@ -1,0 +1,58 @@
+<a routerLink="/" class="back">‹ Zurück zur Übersicht</a>
+
+@if (ticket.hasValue()) {
+  @let t = ticket.value();
+  <article>
+    <header>
+      <span class="id">#{{ t.id }}</span>
+      <h2>{{ t.title }}</h2>
+      <div class="badges">
+        <app-status-badge [status]="t.status" />
+        <app-priority-badge [priority]="t.priority" />
+      </div>
+    </header>
+
+    <section class="description">
+      @if (t.description) {
+        <p>{{ t.description }}</p>
+      } @else {
+        <p class="muted">Keine Beschreibung.</p>
+      }
+    </section>
+
+    <dl>
+      <dt>Zuständig</dt>
+      <dd>{{ t.assignee ?? 'Niemand zugewiesen' }}</dd>
+
+      <dt>Gemeldet von</dt>
+      <dd>
+        @if (t.reporter; as r) {
+          {{ r.name }} · <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+        } @else {
+          <span class="muted">unbekannt</span>
+        }
+      </dd>
+
+      <dt>Erstellt</dt>
+      <dd>{{ t.createdAt | date: 'dd.MM.yyyy HH:mm' }}</dd>
+
+      <dt>Labels</dt>
+      <dd>
+        @for (label of t.labels; track label) {
+          <span class="label">{{ label }}</span>
+        } @empty {
+          <span class="muted">keine</span>
+        }
+      </dd>
+
+      <dt>Version</dt>
+      <dd>{{ t.version }}</dd>
+    </dl>
+  </article>
+} @else if (nichtGefunden()) {
+  <p class="error" role="alert">Ticket #{{ id() }} gibt es nicht.</p>
+} @else if (ticket.error()) {
+  <p class="error" role="alert">Das Ticket konnte nicht geladen werden.</p>
+} @else {
+  <p class="muted">Lade Ticket …</p>
+}
