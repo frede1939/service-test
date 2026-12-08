@@ -65,6 +65,11 @@ h2 {
   color: var(--blau);
 }
 
+/* Fokusring innen, sonst überdeckt er die Trennlinien der Nachbarkacheln */
+.kpi:focus-visible {
+  outline-offset: -2px;
+}
+
 .kpi + .kpi {
   border-left: 1px solid var(--linie);
 }
