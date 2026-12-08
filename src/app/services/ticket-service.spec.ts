@@ -62,4 +62,13 @@ describe('TicketService', () => {
       assignee: null,
     });
   });
+
+  it('schickt POST /tickets mit dem Body', () => {
+    const neu = { title: 'Drucker defekt', description: null, priority: 2 as const, status: 'OPEN' as const };
+    service.create(neu).subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/tickets') && r.method === 'POST');
+    expect(req.request.body).toEqual(neu);
+    req.flush({ ...neu, id: 1, version: 1, createdAt: '2026-10-13T08:00:00Z', assignee: null });
+  });
 });
