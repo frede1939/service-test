@@ -45,4 +45,21 @@ describe('TicketService', () => {
     expect(req.request.params.has('q')).toBe(false);
     req.flush({ content: [], page: 0, size: 20, totalElements: 0 });
   });
+
+  it('ruft GET /tickets/4211 auf', () => {
+    service.byId(4211).subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/tickets/4211'));
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      id: 4211,
+      version: 1,
+      title: 'Drucker defekt',
+      description: null,
+      priority: 2,
+      status: 'OPEN',
+      createdAt: '2026-10-13T08:00:00Z',
+      assignee: null,
+    });
+  });
 });
